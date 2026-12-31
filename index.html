@@ -61,7 +61,6 @@
     font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
     font-size:calc(18px * var(--font-scale)); line-height:1.35;
     background:var(--bg); color:var(--ink);
-    height:100dvh; max-height:100dvh; overflow:hidden;
     display:flex; flex-direction:column; gap:7px;
     padding:8px 12px;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),8px);
@@ -762,8 +761,8 @@
 
   #out{min-height:0}
   .overlay{z-index:1000}
-  .data td,.data th{white-space:nowrap}
-  .data .morenote{font-size:calc(.78rem*var(--fs));color:var(--muted);margin:3px 0 0}
+  #data td,#data th{white-space:nowrap}
+  #data .morenote,.morenote{font-size:calc(.78rem*var(--font-scale));color:var(--muted);margin:3px 0 0}
 
   .sort-arrow{display:inline-block;min-width:.85em;text-align:center}
   .split-tables.cols-3 th:nth-child(1){width:20%}
@@ -793,7 +792,8 @@
   .split-tables.cols-3 th:nth-child(2){width:38%}
   .split-tables.cols-3 th:nth-child(3){width:40%}
 
-  .review-banner{background:var(--card);border:2px dashed var(--accent);border-radius:10px;padding:7px 10px;margin:0 0 8px;font-size:calc(.9rem*var(--fs))}
+  .place-status{margin:0;font-size:calc(.82rem*var(--font-scale));color:var(--muted);line-height:1.25}
+  .review-banner{background:var(--card);border:2px dashed var(--accent);border-radius:10px;padding:7px 10px;margin:0 0 8px;font-size:calc(.9rem*var(--font-scale))}
   .nextrow .backbtn{display:inline-flex;align-items:center;gap:4px}
 
   .nextrow{display:flex;flex-wrap:wrap;gap:6px}
@@ -816,7 +816,10 @@
   }
   /* "All columns" floats at the panel's top right: reserve the
      space above the header row so it never covers a sort target */
-  #data{padding-top:24px}
+  /* All columns sits in its own row above the tables (never floating
+     over sort buttons, at any text size) */
+  #allColsBtn{position:static;align-self:flex-end}
+  #data{padding-top:0}
   /* never sideways: header and tables shrink/wrap instead of
      pushing a column (and its sort button) off the screen */
   header,main{min-width:0;max-width:100%}
@@ -887,6 +890,7 @@
 
   <section id="panel-quiz" class="panel" aria-label="Question">
     <div id="quizView" data-answered="false">
+      <p class="place-status" id="placeStatus" hidden>Find my level: it adapts every 2 questions. Switch levels any time in <strong>Settings &amp; level</strong>.</p>
       <p class="review-banner" id="reviewBanner" hidden>Looking back at an earlier question. Your score does not change. Tap <strong>Forward</strong> to return.</p>
       <h2 class="q" id="question" tabindex="-1"></h2>
       <pre class="code" id="code"></pre>
@@ -936,7 +940,7 @@
   <section class="sheet scrollable" id="sheet-intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
     <div class="sheet-head"><h2 id="introTitle">Welcome to T-SQL</h2><button class="closebtn" type="button" data-close-sheet aria-label="Close welcome">Close</button></div>
     <p><strong>Save your hands. Type and tap less, learn more.</strong> As little tapping as possible — no typing at all.</p>
-    <p>Tap an answer, or tap <strong>Voice</strong> and say “option two”. Five minutes a day, beginner to advanced. Free, 150 questions, by Claire Shaftel.</p>
+    <p>Tap an answer, or tap <strong>Voice</strong> and say “option two”. Five minutes a day, beginner to advanced. Free, <span id="qCount">168</span> questions, by Claire Shaftel.</p>
     <ul class="intro-list">
       <li>Answers are numbered <strong>1, 2, 3, 4</strong> — tap one, say it, or use Voice Access / Voice Control.</li>
       <li>Only the table and columns each question needs are shown, above the question. Tap a column name to sort it. Tap order numbers to add amounts.</li>
@@ -962,6 +966,8 @@
       <button type="button" id="findLevelBtn">Find my level</button>
       <button type="button" id="missedBtn">Missed (0)</button>
     </div>
+    <p class="muted"><strong>Find my level:</strong> up to 12 questions, 2 per level. Misses don't count against you, level names stay hidden until the end, and you can switch levels any time here.</p>
+    <p class="muted">Levels: 0–1 filtering, sorting, TOP · 2 grouping and totals · 3 JOINs and HAVING · 4 NULLs and CTEs · 5 windows and T-SQL craft.</p>
     <p class="practice-line" id="settingsPractice"></p>
     <div class="sheetbtns">
       <button type="button" id="reviewTermsBtn">Review key terms for this level</button>
@@ -984,6 +990,11 @@
     <div class="setrow"><span class="setlabel" id="speakLabel">Read questions aloud</span>
       <button id="btnSpeak" type="button" aria-pressed="false" aria-labelledby="speakLabel btnSpeak">Off</button></div>
     <p class="muted">Or tap <strong>Read</strong> on any question to hear just that one.</p>
+    <div class="setrow" role="group" aria-label="Read aloud speed"><span class="setlabel">Read aloud speed</span>
+      <button type="button" data-speech-rate="0.85" aria-pressed="false">Slower</button>
+      <button type="button" data-speech-rate="1" aria-pressed="true">Normal</button>
+      <button type="button" data-speech-rate="1.15" aria-pressed="false">Faster</button></div>
+    <p class="muted" id="speechStatus" role="status" hidden></p>
     <div class="setrow"><span class="setlabel" id="voiceLabel">Answer by voice</span>
       <button id="btnVoiceSetting" type="button" aria-pressed="false" aria-labelledby="voiceLabel btnVoiceSetting">Off</button></div>
     <p class="muted" id="voiceSupportedNote">Say “option two”, “next question”, “read it”, “stay here”, or “settings”. Your browser asks about the microphone the first time.</p>
@@ -1116,7 +1127,7 @@
   </section>
 </div>
 <script>
-/* ================= T-SQL question bank (150) =================
+/* ================= T-SQL question bank (168) =================
    Each question: [level, question, sql, options, why,
    resultColumns, resultRows, dialectNote]
    options[0] is the correct answer here; option positions and
@@ -1262,18 +1273,36 @@ var Q = [
 [5, "What comes back?", "SELECT ISNULL(CAST(NULL AS VARCHAR(3)),\n  'abcdef') AS result;", ["abc", "abcdef", "NULL", "Error"], "ISNULL copies the type and length of its first value, VARCHAR(3), so 'abcdef' is cut down to 'abc'. COALESCE would not cut it down this way.", ["result"], [["abc"]], "ISNULL takes two values and can cut text down. COALESCE takes two or more and does not cut text this way."],
 [4, "How many rows come back?", "SELECT customer FROM orders\nWHERE region = 'East'\nUNION ALL\nSELECT customer FROM orders\nWHERE region = 'North'\nORDER BY customer;", ["5", "3", "4", "8"], "East gives 3 rows and North gives 2, and UNION ALL stacks them keeping duplicates, so Ava appears three times in 5 rows in all.", ["customer"], [["Ava"], ["Ava"], ["Ava"], ["Ben"], ["Cara"]], "UNION removes duplicates. UNION ALL keeps them."],
 [4, "What is Dan's avg_amt?", "SELECT customer,\n  SUM(amount) / NULLIF(COUNT(*), 0) AS avg_amt\nFROM orders GROUP BY customer\nORDER BY customer;", ["150", "0", "NULL", "50"], "Dan has one order of 150 so 150 / 1 = 150, and NULLIF(COUNT(*), 0) turns a count of zero into NULL. Dividing by NULL gives NULL, not a divide-by-zero error.", ["customer", "avg_amt"], [["Ava", 86], ["Ben", 130], ["Cara", 150], ["Dan", 150]], "Whole numbers divided give a whole number: Ava's 260 / 3 is 86. CAST to DECIMAL to keep decimals."],
-[5, "How many rows come back?", "WITH x AS (\n  SELECT customer FROM orders\n  UNION ALL SELECT NULL)\nSELECT customer FROM customers\nWHERE customer NOT IN (SELECT customer FROM x);", ["0", "1", "5", "4"], "The list contains NULL so NOT IN can never be TRUE (each test comes out unknown, and WHERE keeps only rows where the test is true), which filters out even Eve, who has no orders, NOT EXISTS does not have this trap.", ["customer"], [], "If the list can contain NULL, NOT IN gives no rows. Use NOT EXISTS instead."],
+[5, "How many rows come back?", "WITH x AS (\n  SELECT customer FROM orders\n  UNION ALL SELECT NULL)\nSELECT customer FROM customers\nWHERE customer NOT IN (SELECT customer FROM x);", ["0", "1", "5", "4"], "The list contains NULL so NOT IN can never be TRUE (each test comes out unknown, and WHERE keeps only rows where the test is true), which filters out even Eve, who has no orders. NOT EXISTS does not have this trap.", ["customer"], [], "If the list can contain NULL, NOT IN gives no rows. Use NOT EXISTS instead."],
 [4, "Who comes back?", "WITH totals AS (\n  SELECT customer, SUM(amount) AS t\n  FROM orders GROUP BY customer)\nSELECT customer FROM totals\nWHERE t > 260;", ["Cara", "Ava", "Ben", "Dan"], "The CTE totals each customer first (Cara 300, Ava 260, Ben 260, Dan 150), and only Cara is over 260.", ["customer"], [["Cara"]], ""],
 [4, "What is Ava's n?", "SELECT c.customer, COUNT(o.id) AS n\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer = c.customer\n AND o.amount >= 150\nGROUP BY c.customer\nORDER BY c.customer;", ["0", "1", "3", "NULL"], "The amount test is in ON, so it only limits which orders match. Every customer still shows. Ava gets 0, because she has no order of 150 or more. In WHERE, the test would drop Ava and Eve completely.", ["customer", "n"], [["Ava", 0], ["Ben", 1], ["Cara", 1], ["Dan", 1], ["Eve", 0]], "In a LEFT JOIN, ON limits matches and keeps left rows. WHERE can drop left rows, like a plain JOIN."],
 [4, "Who comes back?", "SELECT c.customer FROM customers c\nWHERE EXISTS (SELECT 1 FROM orders o\n  WHERE o.customer = c.customer\n    AND o.amount >= 180)\nORDER BY c.customer;", ["Ben and Cara", "Cara only", "Ben, Cara, and Dan", "All five"], "Ben (180) and Cara (200) each have a matching order, and EXISTS only checks that at least one match exists (the 1 is ignored, each customer shows once, and it can stop at the first match. COUNT counts every match).", ["customer"], [["Ben"], ["Cara"]], "EXISTS only checks that a match is there. It does not count matches or repeat rows."],
 [5, "Which id is first?", "SELECT id, amount FROM orders\nORDER BY amount DESC, id ASC\nOFFSET 2 ROWS\nFETCH NEXT 2 ROWS ONLY;", ["5", "3", "7", "1"], "Sorted biggest first the amounts are 200 (id 3), 180 (id 7), 150 (id 5), and 120 (id 1), so OFFSET skipping 2 rows and FETCH taking the next 2 makes id 5 the first returned.", ["id", "amount"], [[5, 150], [1, 120]], "OFFSET/FETCH needs ORDER BY. TOP is the short way to take the first page."],
 [5, "A source row with no match is…?", "MERGE INTO target AS t\nUSING source AS s ON t.id = s.id\nWHEN MATCHED THEN\n  UPDATE SET t.amount = s.amount\nWHEN NOT MATCHED BY TARGET THEN\n  INSERT (id, amount) VALUES (s.id, s.amount);", ["Inserted", "Deleted", "Updated", "Ignored"], "WHEN NOT MATCHED BY TARGET means the row is in the source but not the target so the INSERT branch runs (matched rows update instead), and a MERGE must end with a semicolon in T-SQL.", ["branch", "runs when"], [["WHEN MATCHED", "in both"], ["WHEN NOT MATCHED BY TARGET", "source only"]], "Careful: if one target row matches several source rows, MERGE gives an error. Make the source have one row per key first."],
-[5, "Which can seek an index on created_at?", "-- Index on created_at. December 2026 only:\nSELECT * FROM events\nWHERE -- your test here", ["created_at >= '2026-12-01' AND created_at < '2027-01-01'", "YEAR(created_at) = 2026 AND MONTH(created_at) = 12", "CAST(created_at AS DATE) LIKE '2026-12%'", "DATEDIFF(month, created_at, '2026-12-01') = 0"], "A bare column compared to a range lets SQL Server SQL Server use the index to jump straight to 2026-12-01 and stop before 2027-01-01, Putting YEAR, CAST, or DATEDIFF around created_at usually stops SQL Server using the index that way.", ["best test", "why"], [["created_at >= '2026-12-01' AND created_at < '2027-01-01'", "bare column, plain range"]], "Keep the indexed column bare — no functions wrapped around it — so SQL Server can use the index."],
+[5, "Which can seek an index on created_at?", "-- Index on created_at. December 2026 only:\nSELECT * FROM events\nWHERE -- your test here", ["created_at >= '2026-12-01' AND created_at < '2027-01-01'", "YEAR(created_at) = 2026 AND MONTH(created_at) = 12", "CAST(created_at AS DATE) LIKE '2026-12%'", "DATEDIFF(month, created_at, '2026-12-01') = 0"], "A bare column compared to a range lets SQL Server use the index to jump straight to 2026-12-01 and stop before 2027-01-01. Putting YEAR, CAST, or DATEDIFF around created_at usually stops SQL Server using the index that way.", ["best test", "why"], [["created_at >= '2026-12-01' AND created_at < '2027-01-01'", "bare column, plain range"]], "Keep the indexed column bare — no functions wrapped around it — so SQL Server can use the index."],
 [5, "What dr for Ava and Ben?", "SELECT customer, SUM(amount) AS s,\n  DENSE_RANK() OVER (ORDER BY SUM(amount) DESC) AS dr\nFROM orders GROUP BY customer\nORDER BY s DESC, customer ASC;", ["2 and 2", "2 and 3", "1 and 2", "3 and 3"], "Cara (300) is 1st, Ava and Ben tie at 260 so both get DENSE_RANK 2, and Dan follows at 3 with no gap.", ["customer", "s", "dr"], [["Cara", 300, 1], ["Ava", 260, 2], ["Ben", 260, 2], ["Dan", 150, 3]], "RANK would skip to 4 after the tie; DENSE_RANK does not skip."],
 [5, "What is run on row 1?", "SELECT product, COUNT(*) AS n,\n  SUM(COUNT(*)) OVER (ORDER BY COUNT(*)) AS run\nFROM orders GROUP BY product\nORDER BY product;", ["8", "2", "4", "6"], "With ORDER BY and no frame the usual frame is RANGE from the start up to this row, and because RANGE includes rows tied on the sort value with the same ORDER BY value and every product has n = 2, all four are tied so run is the full 8 on every row.", ["product", "n", "run"], [["Keyboard", 2, 8], ["Laptop", 2, 8], ["Monitor", 2, 8], ["Mouse", 2, 8]], "ROWS counts row by row. The usual RANGE frame includes tied rows together. Write ROWS when you mean row by row."],
 [5, "What is prev_amt at id 1?", "SELECT id, amount,\n  LAG(amount, 1, 0) OVER (ORDER BY id) AS prev_amt\nFROM orders ORDER BY id;", ["0", "NULL", "120", "80"], "LAG(amount, 1, 0) reads the amount 1 row back, and gives 0 when there is no row before — so id 1 gets 0 instead of NULL.", ["id", "amount", "prev_amt"], [[1, 120, 0], [2, 80, 120], [3, 200, 80], [4, 90, 200], [5, 150, 90], [6, 50, 150], [7, 180, 50], [8, 100, 180]], ""],
 [5, "Which can seek an index on customer?", "-- Index on customer. Names starting with Mac:\nSELECT customer FROM customers\nWHERE -- your test here", ["customer LIKE 'Mac%'", "customer LIKE '%Mac%'", "LEFT(customer, 3) = 'Mac'", "customer LIKE '%Mac'"], "'Mac%' fixes the start of the value (% means any characters, including none, after Mac) so SQL Server can use the index to find names starting with Mac. A % at the start leaves the first letters unknown, so it must check every row. Wrapping the column in LEFT also stops index use.", ["best test", "why"], [["customer LIKE 'Mac%'", "known prefix"]], "A LIKE pattern that starts with plain letters can use an index. One starting with % cannot."],
-[5, "How many rows come back?", "SELECT c.customer, x.top_amt\nFROM customers c\nCROSS APPLY (SELECT TOP (1) o.amount AS top_amt\n  FROM orders o WHERE o.customer = c.customer\n  ORDER BY o.amount DESC, o.id ASC) AS x\nORDER BY c.customer;", ["4", "5", "8", "1"], "APPLY runs the right side once for each customer. CROSS APPLY drops customers with no match, so Eve disappears and 4 rows stay. OUTER APPLY would keep Eve, with NULL (no value) for top_amt, giving 5 rows.", ["customer", "top_amt"], [["Ava", 120], ["Ben", 180], ["Cara", 200], ["Dan", 150]], "CROSS APPLY is like a plain JOIN. OUTER APPLY is like LEFT JOIN. Either way, the right side can use each left row's values."]
+[5, "How many rows come back?", "SELECT c.customer, x.top_amt\nFROM customers c\nCROSS APPLY (SELECT TOP (1) o.amount AS top_amt\n  FROM orders o WHERE o.customer = c.customer\n  ORDER BY o.amount DESC, o.id ASC) AS x\nORDER BY c.customer;", ["4", "5", "8", "1"], "APPLY runs the right side once for each customer. CROSS APPLY drops customers with no match, so Eve disappears and 4 rows stay. OUTER APPLY would keep Eve, with NULL (no value) for top_amt, giving 5 rows.", ["customer", "top_amt"], [["Ava", 120], ["Ben", 180], ["Cara", 200], ["Dan", 150]], "CROSS APPLY is like a plain JOIN. OUTER APPLY is like LEFT JOIN. Either way, the right side can use each left row's values."],
+[0, "How many rows come back?", "SELECT id FROM orders\nWHERE amount <> 100\nORDER BY id;", ["7", "1", "8", "6"], "<> means not equal. Only order 8 has amount 100, so the other 7 rows return.", ["id"], [[1], [2], [3], [4], [5], [6], [7]], ""],
+[0, "Which city comes back?", "SELECT city FROM customers\nWHERE customer = 'Dan';", ["Truro", "Halifax", "Moncton", "Sydney"], "Dan's row in customers has city Truro.", ["city"], [["Truro"]], ""],
+[0, "How many rows come back?", "SELECT product FROM products\nWHERE category <> 'Tech'\nORDER BY product;", ["3", "2", "5", "4"], "Keyboard, Mouse, and Webcam are Accessory, not Tech.", ["product"], [["Keyboard"], ["Mouse"], ["Webcam"]], ""],
+[1, "What is the second product returned?", "SELECT product FROM products\nORDER BY list_price ASC, product ASC;", ["Webcam", "Mouse", "Keyboard", "Laptop"], "Sorted lowest price first: Mouse (65), then Webcam (85).", ["product"], [["Mouse"], ["Webcam"], ["Keyboard"], ["Laptop"], ["Monitor"]], ""],
+[1, "How many rows come back?", "SELECT id FROM orders\nWHERE region = 'West'\n AND amount >= 100\nORDER BY id;", ["2", "3", "1", "4"], "West has orders 2 (80), 5 (150), and 8 (100). Both 5 and 8 are 100 or more.", ["id"], [[5], [8]], ""],
+[1, "What comes back?", "SELECT CONCAT(product, ' ($', list_price, ')') AS item\nFROM products\nWHERE product = 'Mouse';", ["Mouse ($65)", "Mouse $65", "Mouse65", "NULL"], "CONCAT joins text and numbers together without needing CAST, and treats NULL as empty text.", ["item"], [["Mouse ($65)"]], "In T-SQL, CONCAT handles mixed types and NULLs safely; + gives NULL if any piece is NULL."],
+[2, "What is the average?", "SELECT AVG(amount) FROM orders\nWHERE region = 'West';", ["110", "110.5", "330", "100"], "West orders are 80, 150, and 100. Their sum is 330, and 330 / 3 = 110.", ["AVG(amount)"], [[110]], ""],
+[2, "What is the average?", "SELECT AVG(amount) FROM orders\nWHERE region = 'East';", ["123", "123.33", "370", "124"], "East orders sum to 370 (120 + 200 + 50). 370 / 3 is 123.33, so integer AVG drops the decimal and gives 123.", ["AVG(amount)"], [[123]], "In T-SQL, AVG of whole numbers drops the decimal part. CAST to DECIMAL first to keep decimals."],
+[2, "What is the count?", "SELECT COUNT(*) FROM products\nWHERE list_price BETWEEN 80 AND 120;", ["3", "2", "4", "5"], "BETWEEN includes both ends: Webcam (85), Keyboard (95), and Laptop (120).", ["COUNT(*)"], [[3]], ""],
+[3, "How many rows come back?", "SELECT p.category, SUM(o.amount) AS s\nFROM orders o\nJOIN products p ON p.product = o.product\nGROUP BY p.category\nHAVING SUM(o.amount) >= 500\nORDER BY p.category;", ["1", "2", "0", "4"], "Tech totals 650 (qualifies) and Accessory totals 320 (filtered out by HAVING).", ["category", "s"], [["Tech", 650]], ""],
+[3, "How many rows come back?", "SELECT c.customer FROM orders o\nJOIN customers c ON c.customer = o.customer\nGROUP BY c.customer\nHAVING COUNT(*) = 2\nORDER BY c.customer;", ["2", "1", "3", "4"], "Ben (2) and Cara (2) qualify. Ava has 3 and Dan has 1.", ["customer"], [["Ben"], ["Cara"]], ""],
+[2, "What is the label for order 2?", "SELECT id, CASE WHEN amount >= 100 THEN 'Big' ELSE 'Small' END AS size\nFROM orders\nWHERE id = 2;", ["Small", "Big", "NULL", "80"], "Order 2 has amount 80, which is under 100, so CASE picks 'Small'.", ["id", "size"], [[2, "Small"]], ""],
+[4, "How many rows come back?", "SELECT customer FROM customers\nWHERE customer IN ('Ava', 'Eve')\nORDER BY customer;", ["2", "1", "0", "5"], "Both Ava and Eve exist in the customers table, even though Eve has no orders.", ["customer"], [["Ava"], ["Eve"]], ""],
+[4, "How many rows come back?", "WITH big AS (\n SELECT DISTINCT customer FROM orders\n WHERE amount >= 150)\nSELECT c.customer FROM customers c\nLEFT JOIN big b ON b.customer = c.customer\nWHERE b.customer IS NULL\nORDER BY c.customer;", ["2", "1", "3", "5"], "Ben (180), Cara (200), and Dan (150) are in big. Ava and Eve are not, so 2 rows return.", ["customer"], [["Ava"], ["Eve"]], ""],
+[4, "What is the result?", "SELECT SUM(amount) FROM orders\nWHERE customer = 'Eve';", ["NULL", "0", "1", "Error"], "No rows match Eve, and SUM over zero rows returns NULL — not 0. Wrap with COALESCE or ISNULL to get 0.", ["SUM(amount)"], [[null]], ""],
+[5, "What is the ROW_NUMBER for order 6?", "SELECT id, amount,\n ROW_NUMBER() OVER (ORDER BY amount ASC, id ASC) AS rn\nFROM orders\nORDER BY rn;", ["1", "2", "3", "6"], "Order 6 has the smallest amount (50), so ROW_NUMBER assigns it 1.", ["id", "amount", "rn"], [[6, 50, 1], [2, 80, 2], [4, 90, 3], [8, 100, 4], [1, 120, 5], [5, 150, 6], [7, 180, 7], [3, 200, 8]], ""],
+[5, "Which id comes back?", "SELECT id, amount FROM orders\nORDER BY amount ASC, id ASC\nOFFSET 1 ROW\nFETCH NEXT 1 ROW ONLY;", ["2", "6", "4", "8"], "Sorted smallest first: id 6 (50), then id 2 (80). OFFSET 1 skips id 6 and FETCH takes id 2.", ["id", "amount"], [[2, 80]], "T-SQL accepts ROW or ROWS in OFFSET/FETCH. ORDER BY is required."],
+[5, "What comes back for North?", "SELECT region,\n STRING_AGG(customer, ', ') WITHIN GROUP (ORDER BY id) AS people\nFROM orders\nWHERE region = 'North'\nGROUP BY region;", ["Ava, Ben", "Ben, Ava", "Ava, Ava, Ben", "NULL"], "North has order 4 (Ava) and order 7 (Ben). STRING_AGG joins them in id order as 'Ava, Ben'.", ["region", "people"], [["North", "Ava, Ben"]], "T-SQL uses STRING_AGG with WITHIN GROUP (ORDER BY ...) to control the joined order."]
 ];
 var ORDERS = [[1,"East","Ava",120,"Laptop"],[2,"West","Ben",80,"Mouse"],[3,"East","Cara",200,"Monitor"],[4,"North","Ava",90,"Keyboard"],[5,"West","Dan",150,"Monitor"],[6,"East","Ava",50,"Mouse"],[7,"North","Ben",180,"Laptop"],[8,"West","Cara",100,"Keyboard"]];
 var CUSTOMERS = [["Ava","Halifax"],["Ben","Moncton"],["Cara","Halifax"],["Dan","Truro"],["Eve","Sydney"]];
@@ -1330,6 +1359,10 @@ var GLOSSARY = [
   ['UNION','Stacks two results and removes duplicate rows.',/\bUNION\b/],
   ['WITH','Starts a named result (a CTE) that the main query can then use like a table.',/\bWITH\b(?!\s+TIES)/],
   ['COALESCE','Gives the first value that is not NULL — for example, turning a NULL total into 0.',/\bCOALESCE\b/],
+  ['IIF','A short CASE: IIF(test, value if true, value if false) picks one of two values.',/\bIIF\b/],
+  ['STRING_AGG','Joins values from many rows into one text list, like Ava, Ben. SQL Server 2017 and later.',/\bSTRING_AGG\b/],
+  ['WITHIN GROUP','Sets the order inside STRING_AGG, so the joined list comes out in that order.',/\bWITHIN GROUP\b/],
+  ['CONCAT','Joins pieces of text together into one. A NULL piece counts as empty text.',/\bCONCAT\b/],
   ['CAST','Changes a value to another type, like CAST(list_price AS DECIMAL(10,2)) for decimals.',/\bCAST\b/],
   ['DECIMAL','A number type that keeps decimal places. DECIMAL(10,2) allows 2 places after the point.',/\bDECIMAL\b/],
   ['VARCHAR','A text type. VARCHAR(3) holds at most 3 characters.',/\bVARCHAR\b/],
@@ -1482,12 +1515,12 @@ var state = {
   answered:false, chosenText:'', done:false,
   origin:{mode:'level', level:0},
   place:{level:0, queue:[], pos:0, correct:0, asked:0, done:false, recommended:0},
-  contrast:false, fontIdx:0, speak:false, speakSet:false, auto:0, clause:false, trace:true, rotate:false, showScore:true, mixFrom:0, mixTo:5,
+  contrast:false, fontIdx:0, speak:false, speakSet:false, speechRate:1, auto:0, clause:false, trace:true, rotate:false, showScore:true, mixFrom:0, mixTo:5,
   reviewSeen:{}, reviewPace:'', reviewMuted:false
 };
 var pick = {}, seg = 'reference';
 var answerHistory = [], reviewPos = -1, liveSnap = null; /* 'reference' = needed tables, 'result' = result table */
-var autoTimer = null, autoCapTimer = null, autoToken = 0, speechToken = 0, installPrompt = null;
+var autoTimer = null, autoToken = 0, speechToken = 0, installPrompt = null;
 var autoArmed = false, autoPaused = false, autoCountdown = null, lastFeedbackSpeech = '', lastRight = false;
 
 function esc(s){
@@ -1516,7 +1549,8 @@ function highlight(code){
     return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+');
   }).join('|');
   var re = new RegExp(
-    "('[^']*')" +                                            /* string */
+    "(--[^\\n]*)" +                                           /* SQL comment: plain text, no buttons */
+    "|('[^']*')" +                                           /* string */
     "|\\b(SELECT\\s+|COUNT\\()(\\*)" +                        /* asterisk term */
     "|\\b(" + termAlt + ")\\b" +                             /* glossary term */
     "|\\b(WHEN NOT MATCHED BY TARGET|WHEN MATCHED|ROWS ONLY|LIMIT|WHEN|THEN|ELSE|END|IS|APPLY|ALL)\\b" +
@@ -1525,28 +1559,30 @@ function highlight(code){
   while ((m = re.exec(code)) !== null){
     out += esc(code.slice(last, m.index));
     last = m.index + m[0].length;
-    if (m[1]){ /* string literal; a % inside it is the LIKE wildcard term */
-      var s = m[1], wild = s.search(/[%_]/), wildChar = wild > -1 ? s.charAt(wild) : '';
+    if (m[1]){ /* SQL comment: leave exactly as written */
+      out += esc(m[1]);
+    } else if (m[2]){ /* string literal; a % inside it is the LIKE wildcard term */
+      var s = m[2], wild = s.search(/[%_]/), wildChar = wild > -1 ? s.charAt(wild) : '';
       if (wild > -1 && !seen[wildChar]){
         seen[wildChar] = 1;
         out += '<span class="str">' + esc(s.slice(0,wild)) + '</span>' +
           termButton(wildChar,wildChar,true) +
           '<span class="str">' + esc(s.slice(wild+1)) + '</span>';
       } else out += '<span class="str">' + esc(s) + '</span>';
-    } else if (m[3]){ /* asterisk after SELECT / COUNT( */
-      var word = m[2].replace(/[\s(]+$/,''), tail = m[2].slice(word.length);
+    } else if (m[4]){ /* asterisk after SELECT / COUNT( */
+      var word = m[3].replace(/[\s(]+$/,''), tail = m[3].slice(word.length);
       out += (seen[word] ? '<span class="kw">' + esc(word) + '</span>'
                          : (seen[word] = 1, termButton(word, word, false))) +
         '<span class="kw">' + esc(tail) + '</span>' +
         (seen['*'] ? '<span class="kw">*</span>' : (seen['*'] = 1, termButton('*','*',false)));
-    } else if (m[4]){ /* glossary term */
-      var canon = m[4].toUpperCase().replace(/\s+/g,' ');
-      if (canon === 'JOIN' && seen['LEFT JOIN']) out += '<span class="kw">' + esc(m[4]) + '</span>';
-      else if (canon === 'NULL' && seen['IS NULL']) out += '<span class="kw">' + esc(m[4]) + '</span>';
-      else if (seen[canon]) out += '<span class="kw">' + esc(m[4]) + '</span>';
-      else { seen[canon] = 1; out += termButton(canon, m[4], false); }
-    } else if (m[5]) out += '<span class="kw">' + esc(m[5]) + '</span>';
-    else if (m[6]) out += '<span class="num">' + esc(m[6]) + '</span>';
+    } else if (m[5]){ /* glossary term */
+      var canon = m[5].toUpperCase().replace(/\s+/g,' ');
+      if (canon === 'JOIN' && seen['LEFT JOIN']) out += '<span class="kw">' + esc(m[5]) + '</span>';
+      else if (canon === 'NULL' && seen['IS NULL']) out += '<span class="kw">' + esc(m[5]) + '</span>';
+      else if (seen[canon]) out += '<span class="kw">' + esc(m[5]) + '</span>';
+      else { seen[canon] = 1; out += termButton(canon, m[5], false); }
+    } else if (m[6]) out += '<span class="kw">' + esc(m[6]) + '</span>';
+    else if (m[7]) out += '<span class="num">' + esc(m[7]) + '</span>';
   }
   out += esc(code.slice(last));
   return out;
@@ -1608,8 +1644,16 @@ function speakText(text, onDone, force){
     u.lang = 'en-CA';
     var voice = englishVoice || pickEnglishVoice();
     if (voice){ u.voice = voice; u.lang = voice.lang || 'en-CA'; }
-    u.rate = 0.98;
-    u.onend = done; u.onerror = done;
+    u.rate = state.speechRate || 1;
+    u.onend = done;
+    u.onerror = function(e){
+      if (e && e.error && e.error !== 'interrupted' && e.error !== 'canceled'){
+        var ss = $('speechStatus');
+        if (ss){ ss.hidden = false; ss.textContent = 'Read aloud stopped (' + e.error + '). The text is on screen.'; }
+        announce('Read aloud stopped. The text is on screen.');
+      }
+      done();
+    };
     window.speechSynthesis.speak(u);
     /* fallback if onend never fires: only finish once speech has
        actually stopped, so read-aloud is never cut off */
@@ -2103,7 +2147,7 @@ function markPractisedToday(){
 function save(){
   try{
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      contrast:state.contrast, fontIdx:state.fontIdx, speak:state.speak, speakSet:state.speakSet, auto:state.auto, clause:state.clause, trace:state.trace, rotate:state.rotate, showScore:state.showScore,
+      contrast:state.contrast, fontIdx:state.fontIdx, speak:state.speak, speakSet:state.speakSet, speechRate:state.speechRate, auto:state.auto, clause:state.clause, trace:state.trace, rotate:state.rotate, showScore:state.showScore,
       reviewSeen:state.reviewSeen, reviewPace:state.reviewPace, reviewMuted:state.reviewMuted,
       mixFrom:state.mixFrom, mixTo:state.mixTo,
       mode:state.mode, level:state.level, queue:state.queue, idx:state.idx,
@@ -2129,6 +2173,7 @@ function load(){
     state.fontIdx = Math.min(FONT_SCALES.length-1, Math.max(0, d.fontIdx|0));
     state.speak = !!d.speak;
     state.speakSet = !!d.speakSet;
+    state.speechRate = [0.85,1,1.15].indexOf(d.speechRate) > -1 ? d.speechRate : 1;
     state.reviewSeen = (d.reviewSeen && typeof d.reviewSeen === 'object') ? d.reviewSeen : {};
     state.reviewPace = ['auto','tap'].indexOf(d.reviewPace) > -1 ? d.reviewPace : '';
     state.reviewMuted = !!d.reviewMuted;
@@ -2279,12 +2324,7 @@ function refTableHtml(name){
   /* orders with few columns: two halves side by side so rows keep
      44px targets and the question stays on screen; full names fit
      because only needed columns show */
-  if (false){ /* split halves crowded full names + sort arrows; one clean table instead */
-    html += '<div class="split-tables cols-' + cols.length + '"><div>' + tableHtml(rows.slice(0,4), 'first half') +
-      '</div><div>' + tableHtml(rows.slice(4), 'second half') + '</div></div>';
-  } else {
-    html += tableHtml(rows, '');
-  }
+  html += tableHtml(rows, '');
   if (totalRows > rows.length){
     html += '<p class="morenote">Showing ' + rows.length + ' of ' + totalRows +
       ' rows in ' + name + '.</p>';
@@ -2515,6 +2555,7 @@ function updateChrome(){
   var pc = $('practiceCount');
   pc.hidden = days === 0;
   pc.textContent = days + (days===1?' day':' days') + ' this week';
+  $('placeStatus').hidden = state.mode !== 'place';
   $('settingsPractice').textContent = practiceLineText();
   $('resultsPractice').textContent = practiceLineText();
   $('missedBtn').textContent = 'Missed (' + state.missed.length + ')';
@@ -2750,7 +2791,6 @@ function pacingStaying(){
 function clearAutoTimers(){
   autoToken++;
   clearTimeout(autoTimer);
-  clearTimeout(autoCapTimer);
   if (autoCountdown){ clearInterval(autoCountdown); autoCountdown = null; }
   autoArmed = false;
 }
@@ -2769,12 +2809,10 @@ function armAuto(right, speakFn, speechText){
   var token = autoToken;
   function go(){ if (token === autoToken) next(); }
   /* The countdown is the real deadline: 1.5s feels like 1.5s.
-     Short spoken feedback runs inside it; only if speech is still
-     going at the deadline (slow pace with the Why) do we wait for
-     it to finish, with a cap so nothing can strand the learner. */
+     Short spoken feedback runs inside it, and the chosen pace
+     wins even if speech is still going at the deadline. */
   var delay = state.auto;
   var deadline = Date.now() + delay;
-  var speechDone = !speakFn;
   function tick(){
     var left = Math.max(0, deadline - Date.now());
     setPacing('<strong>Auto-next</strong> in <span aria-hidden="true">' +
@@ -2793,16 +2831,7 @@ function armAuto(right, speakFn, speechText){
        feels fast with read-aloud on. */
     go();
   }, delay);
-  if (speakFn){
-    var words = (speechText || '').split(/\s+/).length;
-    var cap = Math.max(delay + 4000, Math.min(30000, words * 480 + 4000));
-    autoCapTimer = setTimeout(go, cap);
-    speakFn(function(){
-      speechDone = true;
-      if (token !== autoToken) return;
-      clearTimeout(autoCapTimer);
-    });
-  }
+  if (speakFn) speakFn(function(){}); /* speech runs inside the countdown; deadline above wins */
 }
 /* Re-arm after a sheet closes, or after pacing/read-aloud was changed
    in Settings while this question was already answered. */
@@ -2880,7 +2909,7 @@ function markAnswer(chosenText, opts){
     }
     if (state.place.done)
       extra = '<p class="feedback-box info"><strong>Recommended start: ' +
-        LEVEL_NAMES[state.place.recommended] + '.</strong> You can switch levels any time.</p>';
+        LEVEL_NAMES[state.place.recommended] + '.</strong> It is a starting point, not locked in — switch levels any time in Settings &amp; level. Underlined SQL words in each query are tappable for what they mean.</p>';
   }
 
   var status = right
@@ -3060,7 +3089,8 @@ function openReviewOffer(lv, trigger){
   $('reviewTitle').textContent = 'Key terms — ' + LEVEL_NAMES[lv];
   $('reviewOfferText').textContent =
     'Would you like a brief review of key terms for this level? ' +
-    review.terms.length + ' terms, one at a time.';
+    review.terms.length + ' terms, one at a time. ' +
+    'Underlined SQL words in questions are tappable too.';
   $('reviewOffer').hidden = false;
   $('reviewChoice').hidden = true;
   $('reviewCard').hidden = true;
@@ -3324,12 +3354,30 @@ function applySettings(announceIt){
   $('btnScore').textContent = state.showScore ? 'On' : 'Off';
   $('btnScore').setAttribute('aria-label','Show score, ' + (state.showScore?'on':'off'));
   $('score').hidden = !state.showScore;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-font]'), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-speech-rate]'), function(b){
+  b.addEventListener('click', function(){
+    state.speechRate = +b.getAttribute('data-speech-rate');
+    applySettings(false);
+    announce('Read aloud speed: ' + b.textContent + '.');
+    if ('speechSynthesis' in window) speakText('Read aloud speed: ' + b.textContent + '.', null, true);
+    else { var ss = $('speechStatus'); ss.hidden = false;
+      ss.textContent = 'Read aloud is not available in this browser. Everything is on screen as text.'; }
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll('[data-font]'), function(b){
     b.setAttribute('aria-pressed', String(+b.getAttribute('data-font') === state.fontIdx));
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-review-pace]'), function(b){
     b.setAttribute('aria-pressed', String(b.getAttribute('data-review-pace') === state.reviewPace));
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-speech-rate]'), function(b){
+    b.setAttribute('aria-pressed', String(+b.getAttribute('data-speech-rate') === state.speechRate));
+  });
+  if (!('speechSynthesis' in window)){
+    var ss = $('speechStatus');
+    ss.hidden = false;
+    ss.textContent = 'Read aloud is not available in this browser. Everything is on screen as text.';
+  }
   Array.prototype.forEach.call(document.querySelectorAll('[data-auto]'), function(b){
     b.setAttribute('aria-pressed', String(+b.getAttribute('data-auto') === state.auto));
   });
@@ -3344,6 +3392,13 @@ $('menuBtn').addEventListener('click', function(){ openSheet('menu', this); });
 $('introStartBtn').addEventListener('click', function(){
   markIntroSeen();
   closeAllSheets();
+  /* brand-new learner: offer the Level 0 key terms once, like any
+     other level start; returning users never see this sheet */
+  if (state.mode === 'level' && state.level === 0 && !state.reviewSeen[0]){
+    state.reviewSeen[0] = 'offered'; save();
+    openReviewOffer(0, $('menuBtn'));
+    return;
+  }
   $('question').focus({preventScroll:true});
   announce('Question 1. ' + $('question').textContent + ' Tap a numbered answer.');
   if (state.speak) readCurrentAloud();
@@ -3507,11 +3562,13 @@ $('resetBtn').addEventListener('click', function(){
   this.textContent = 'Reset saved progress';
   try{ localStorage.removeItem(STORE_KEY); }catch(e){}
   state.missed = []; state.practiceDays = []; state.contrast = false; state.fontIdx = 0;
-  state.speak = false; state.auto = 0; state.clause = false; state.trace = true; state.mixFrom = 0; state.mixTo = 5;
+  state.speak = false; state.speakSet = false; state.speechRate = 1; state.auto = 0; state.clause = false; state.trace = true; state.mixFrom = 0; state.mixTo = 5;
+  state.reviewSeen = {}; state.reviewPace = ''; state.reviewMuted = false;
+  state.rotate = false; state.showScore = true;
   cancelAuto(); hidePacing(); stopSpeech(); stopVoiceAnswers(false);
   setVoiceStatus('', ''); applySettings(false);
   closeAllSheets();
-  startLevel(0);
+  startLevel(0, {offerReview:true});
   announce('Saved progress reset. Starting at ' + LEVEL_NAMES[0] + '.');
 });
 $('findLevelBtn').addEventListener('click', function(){
@@ -3724,25 +3781,6 @@ $('resRequestBtn').addEventListener('click', feedbackButton(
       ' — please make more questions for this level.';
   }));
 
-/* ---------- copy fallback ---------- */
-function copyTemplate(text, statusEl, fallbackEl, okMsg){
-  function ok(){
-    statusEl.textContent = okMsg ||
-      'Copied ✓ — paste it wherever Claire asks you to send it, and fill in the blanks there.';
-    announce(okMsg || 'Template copied. Paste it wherever Claire asks you to send it.');
-    fallbackEl.hidden = true;
-  }
-  function fail(){
-    fallbackEl.value = text;
-    fallbackEl.hidden = false;
-    fallbackEl.focus(); fallbackEl.select();
-    statusEl.textContent = 'Copying was blocked here — the template is shown below, selected and ready to copy.';
-    announce('Copying was blocked. The template is shown and selected, ready to copy.');
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(ok, fail);
-  } else fail();
-}
 /* ---------- main wiring ---------- */
 var levelSel = $('levelSel');
 [['place','Find my level'],['mix','Mix — start now'],['missed','Missed review']].forEach(function(pair){
@@ -3860,6 +3898,7 @@ document.addEventListener('visibilitychange', function(){
 /* ---------- init: resume saved run/settings, else fresh start ---------- */
 var introSeen = false;
 try{ introSeen = !!localStorage.getItem(INTRO_KEY); }catch(e){}
+$('qCount').textContent = Q.length;
 var resumed = load();
 if (resumed) introSeen = true; /* returning users skip the intro */
 applySettings(false);

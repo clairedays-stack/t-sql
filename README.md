@@ -2,7 +2,7 @@
 
 **Save your hands. Type and tap less, learn more.**
 
-Practice SQL by tapping or talking — no typing at all. 150 questions from beginner to advanced, five minutes a day, one screen, plain-language explanations for every answer.
+Practice SQL by tapping or talking — no typing at all. 168 questions from beginner to advanced, five minutes a day, one screen, plain-language explanations for every answer.
 
 Live app: https://t-sql.pages.dev
 

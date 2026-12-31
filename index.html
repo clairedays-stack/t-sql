@@ -243,6 +243,10 @@
   .setrow button{padding:5px 12px;font-size:.94em}
   .setrow button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
   .setrow select{flex:1 1 150px;padding:0 10px;font-weight:700;min-width:0}
+  .levelrow .setlabel{font-size:1.15em}
+  .levelrow select{min-height:56px;font-size:1.1em;border-width:2px}
+  .mixrow .setlabel{font-weight:600;color:var(--muted);font-size:.92em}
+  .mixrow select{min-height:44px;font-size:.92em;font-weight:600}
   .sheetbtns{display:flex;flex-wrap:wrap;gap:8px}
   #sheet-intro .sheetbtns,#sheet-issue .sheetbtns{position:sticky;bottom:-14px;background:var(--card);padding:8px 0 14px;margin-bottom:-14px}
   .sheetbtns button,.sheetbtns a{flex:1 1 150px;padding:6px 12px;font-weight:700;line-height:1.3}
@@ -1104,7 +1108,7 @@
   <section class="sheet scrollable" id="sheet-intro" role="dialog" aria-modal="true" aria-labelledby="introTitle" hidden>
     <div class="sheet-head"><h2 id="introTitle">Welcome to T-SQL</h2><button class="closebtn" type="button" data-close-sheet aria-label="Close welcome">Close</button></div>
     <p><strong>Save your hands. Type and tap less, learn more.</strong> As little tapping as possible — no typing at all.</p>
-    <p>Tap an answer, or tap <strong>Voice</strong> and say “option two”. Five minutes a day, beginner to advanced. Free, <span id="qCount">168</span> questions, by Claire Shaftel.</p>
+    <p>Tap an answer, or tap <strong>Voice</strong> and say “option two”. Five minutes a day, beginner to advanced. Free, <span id="qCount">168</span> questions.</p>
     <ul class="intro-list">
       <li>Answers are numbered <strong>1, 2, 3, 4</strong> — tap one, say it, or use Voice Access / Voice Control.</li>
       <li>Only the table and columns each question needs are shown, above the question. Tap a column name to sort it. Tap order numbers to add amounts.</li>
@@ -1120,15 +1124,15 @@
   <section class="sheet scrollable" id="sheet-menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
     <div class="sheet-head"><h2 id="menuTitle">Settings &amp; level</h2><button class="closebtn" type="button" data-close-sheet aria-label="Close Settings &amp; level">Close</button></div>
     <h3>Level</h3>
-    <div class="setrow"><label class="setlabel" for="levelSel">Choose a level</label>
+    <div class="setrow levelrow"><label class="setlabel" for="levelSel">Choose a level</label>
       <select id="levelSel" data-autofocus></select></div>
-    <div class="setrow"><label class="setlabel" for="mixFrom">Mix from</label><select id="mixFrom"></select>
+    <div class="setrow mixrow"><label class="setlabel" for="mixFrom">Mix levels from</label><select id="mixFrom"></select>
       <label class="setlabel" for="mixTo">to</label><select id="mixTo"></select></div>
     <p class="muted" id="mixSummary" aria-live="polite"></p>
     <div class="sheetbtns">
       <button type="button" id="mixBtn" aria-label="Start Mix — 12 shuffled questions">Start Mix</button>
       <button type="button" id="findLevelBtn">Find my level</button>
-      <button type="button" id="missedBtn">Missed (0)</button>
+      <button type="button" id="missedBtn">Review Incorrect (0)</button>
     </div>
     <p class="muted"><strong>Find my level:</strong> up to 12 questions, 2 per level. Misses don't count against you, level names stay hidden until the end, and you can switch levels any time here.</p>
     <p class="muted">Levels: 0–1 filtering, sorting, TOP · 2 grouping and totals · 3 JOINs and HAVING · 4 NULLs and CTEs · 5 windows and T-SQL craft.</p>
@@ -1185,15 +1189,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
         <span>Buy me a coffee</span>
       </a>
-      <button type="button" id="aboutBtn" aria-expanded="false" aria-controls="aboutBox">About T-SQL</button>
       <button type="button" id="addHomeBtn">Add to Home Screen</button>
       <button type="button" id="a11yLink">Report an accessibility issue</button>
       <button type="button" id="feedbackLink">Send feedback</button>
-      <button type="button" id="resetBtn">Reset saved progress</button>
-    </div>
-    <div id="aboutBox" hidden>
+    <div id="aboutBox">
       <p><strong>T-SQL by Claire Shaftel.</strong> Save your hands. Type and tap less, learn more. As little tapping as possible — no typing at all. Built to make learning coding accessible: numbered answers, voice answers, read aloud, high contrast, and only the table each question needs.</p>
       <p>The more people use it, the more I'll expand it. I'd love your feedback.</p>
+    </div>
+      <button type="button" id="resetBtn" style="margin-top:22px">Reset saved progress</button>
     </div>
   </section>
 
@@ -1288,6 +1291,17 @@
     <div class="sheet-head"><h2 id="messageTitle">T-SQL</h2><button class="closebtn" type="button" data-close-sheet aria-label="Close message">Close</button></div>
     <p id="messageBody"></p>
     <div class="sheetbtns"><button class="primary" type="button" data-close-sheet>OK</button></div>
+  </section>
+  <section class="sheet" id="sheet-invite" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" hidden>
+    <div class="sheet-head"><h2 id="inviteTitle">Nice start</h2><button class="closebtn" type="button" id="inviteClose" aria-label="Close invitation">Close</button></div>
+    <p>You have done a few questions. If T-SQL is helping, here are three easy ways to keep it close and help it grow:</p>
+    <div class="sheetbtns">
+      <button type="button" id="inviteHomeBtn">Add to Home Screen</button>
+      <a class="coffee" href="https://buymeacoffee.com/claireshaftel" target="_blank" rel="noopener" aria-label="Buy me a coffee on Buy Me a Coffee (opens in a new tab)"><span>Buy me a coffee</span></a>
+      <button type="button" id="inviteFeedbackBtn">Send feedback</button>
+      <button class="primary" type="button" id="inviteContinueBtn">Keep practising</button>
+    </div>
+    <p class="muted">Android: install from Chrome's menu. iPhone: Safari Share, then Add to Home Screen. This note shows once — you can find these buttons again any time in <strong>Settings &amp; level</strong>.</p>
   </section>
 </div>
 <script>
@@ -1680,7 +1694,7 @@ var state = {
   origin:{mode:'level', level:0},
   place:{level:0, queue:[], pos:0, correct:0, asked:0, done:false, recommended:0},
   contrast:false, fontIdx:0, speak:false, speakSet:false, speechRate:1, auto:0, clause:false, trace:true, rotate:false, showScore:true, mixFrom:0, mixTo:5,
-  reviewSeen:{}, reviewPace:'', reviewMuted:false
+  reviewSeen:{}, reviewPace:'', reviewMuted:false, answeredTotal:0, inviteSeen:false
 };
 var pick = {}, seg = 'reference';
 var answerHistory = [], reviewPos = -1, liveSnap = null; /* 'reference' = needed tables, 'result' = result table */
@@ -2325,7 +2339,8 @@ function save(){
       mode:state.mode, level:state.level, queue:state.queue, idx:state.idx,
       score:state.score, practiceDays:state.practiceDays, missed:state.missed, runMissed:state.runMissed,
       answered:state.answered, chosenText:state.chosenText, done:state.done,
-      origin:state.origin, place:state.place, lastPos:state.lastPos
+      origin:state.origin, place:state.place, lastPos:state.lastPos,
+      answeredTotal:state.answeredTotal, inviteSeen:state.inviteSeen
     }));
   }catch(e){ /* storage unavailable (private mode): app still works for the visit */ }
 }
@@ -2355,6 +2370,8 @@ function load(){
     state.showScore = d.showScore !== false;
     state.auto = [0,1500,3000,18000].indexOf(d.auto) > -1 ? d.auto : 0;
     state.mixFrom = Math.min(5, Math.max(0, d.mixFrom|0));
+    state.answeredTotal = Math.max(0, d.answeredTotal|0);
+    state.inviteSeen = !!d.inviteSeen;
     state.mixTo = Math.min(5, Math.max(0, d.mixTo|0));
     if (!validIdxList(d.queue) || !validIdxList(d.missed) || !validIdxList(d.runMissed)) return false;
     if (['level','mix','missed','place'].indexOf(d.mode) === -1) return false;
@@ -2713,7 +2730,7 @@ function flowText(sql){
 }
 function modeLabel(){
   if (state.mode==='mix') return 'Mix';
-  if (state.mode==='missed') return 'Missed review';
+  if (state.mode==='missed') return 'Review Incorrect';
   if (state.mode==='place') return 'Find my level';
   return LEVEL_NAMES[state.level];
 }
@@ -2739,11 +2756,11 @@ function updateChrome(){
   $('placeStatus').hidden = state.mode !== 'place';
   $('settingsPractice').textContent = practiceLineText();
   $('resultsPractice').textContent = practiceLineText();
-  $('missedBtn').textContent = 'Missed (' + state.missed.length + ')';
+  $('missedBtn').textContent = 'Review Incorrect (' + state.missed.length + ')';
   $('missedBtn').setAttribute('aria-label', state.missed.length
-    ? 'Missed (' + state.missed.length + ') — practice ' + state.missed.length +
-      ' missed ' + (state.missed.length===1?'question':'questions')
-    : 'Missed (0) — no missed questions yet');
+    ? 'Review Incorrect (' + state.missed.length + ') — practice ' + state.missed.length +
+      ' incorrect ' + (state.missed.length===1?'question':'questions')
+    : 'Review Incorrect (0) — no incorrect questions yet');
   if ($('mixSummary')) mixSummary();
   var sel = $('levelSel');
   sel.value = state.mode==='level' ? String(state.level) : state.mode;
@@ -2795,7 +2812,7 @@ function startMissed(queue, opts){
   state.mode = 'missed';
   state.queue = shuffle(queue.slice());
   resetRun(); show({focus:opts.focus !== false, announce:true,
-    prefix:'Missed review. Patterns to watch: ' + patternSummary(state.queue) + '. '});
+    prefix:'Review Incorrect. Patterns to watch: ' + patternSummary(state.queue) + '. '});
 }
 function placeQueueFor(lv){
   return shuffle(levelQueue(lv)).slice(0,2);
@@ -2810,10 +2827,10 @@ function startPlace(opts){
     prefix:'Find my level: two questions at a time, getting harder. Level names are hidden. '});
 }
 function noMissedMessage(trigger){
-  $('messageTitle').textContent = 'No missed questions yet';
-  $('messageBody').textContent = 'You have not missed any questions yet — nice work. When you tap a wrong answer, it is saved here so you can practice it again. Keep going with your current level, or try a Mix.';
+  $('messageTitle').textContent = 'No incorrect questions yet';
+  $('messageBody').textContent = 'You have not answered any questions incorrectly yet — nice work. When you tap a wrong answer, it is saved here so you can practice it again. Keep going with your current level, or try a Mix.';
   openSheet('message', trigger);
-  announce('No missed questions yet. Wrong answers will be saved here for practice.');
+  announce('No incorrect questions yet. Wrong answers will be saved here for practice.');
 }
 
 /* ---------- question ---------- */
@@ -3036,6 +3053,7 @@ function markAnswer(chosenText, opts){
   var q = Q[state.cur];
   var right = chosenText === q[3][0];
   state.answered = true; state.chosenText = chosenText;
+  if (!opts.restore) state.answeredTotal++;
   $('quizView').setAttribute('data-answered','true');
   $('hintBtn').disabled = true;
   $('hintBtn').setAttribute('aria-label','Hint — not available after answering');
@@ -3154,6 +3172,11 @@ function markAnswer(chosenText, opts){
 
 function next(){
   cancelAuto(); stopSpeech(); hidePacing();
+  if (!state.inviteSeen && state.answeredTotal >= 5 && state.mode !== 'place'){
+    state.inviteSeen = true; save();
+    openSheet('invite', $('nextBtn'));
+    return;
+  }
   if (state.mode === 'place'){
     state.place.asked++;
     if (state.place.done){ startLevel(state.place.recommended, {offerReview:true}); return; }
@@ -3196,7 +3219,7 @@ function showResults(opts){
     pct>=0.5 ? 'Good progress — that\'s exactly what practice is for. Try the missed ones again while they\'re fresh.' :
                'Every expert started exactly here. Play it again; the second run always feels easier.';
   if (state.mode==='missed' && state.missed.length===0)
-    msg += ' Missed list cleared — Play again starts ' +
+    msg += ' Incorrect list cleared — Play again starts ' +
       (state.origin.mode==='mix' ? 'a new Mix' : LEVEL_NAMES[state.origin.level||0]) + '.';
   $('resultsMsg').textContent = msg;
   var patIdx = state.runMissed.length ? state.runMissed : state.missed;
@@ -3614,11 +3637,11 @@ $('btnScore').addEventListener('click', function(){
   applySettings(false);
   announce(state.showScore ? 'Score shown.' : 'Score hidden. Practice counts the same.');
 });
-$('aboutBtn').addEventListener('click', function(){
-  var box = $('aboutBox');
-  box.hidden = !box.hidden;
-  this.setAttribute('aria-expanded', String(!box.hidden));
-});
+function closeInvite(){ closeAllSheets(); next(); }
+$('inviteContinueBtn').addEventListener('click', closeInvite);
+$('inviteClose').addEventListener('click', closeInvite);
+$('inviteHomeBtn').addEventListener('click', function(){ openSheet('install', this); });
+$('inviteFeedbackBtn').addEventListener('click', feedbackButton('General feedback'));
 $('panel-data').addEventListener('pointerdown', pauseRotate);
 $('panel-data').addEventListener('focusin', pauseRotate);
 $('allColsBtn').addEventListener('click', function(){
@@ -3750,6 +3773,7 @@ $('resetBtn').addEventListener('click', function(){
   state.speak = false; state.speakSet = false; state.speechRate = 1; state.auto = 0; state.clause = false; state.trace = true; state.mixFrom = 0; state.mixTo = 5;
   state.reviewSeen = {}; state.reviewPace = ''; state.reviewMuted = false;
   state.rotate = false; state.showScore = true;
+  state.answeredTotal = 0; state.inviteSeen = false;
   cancelAuto(); hidePacing(); stopSpeech(); stopVoiceAnswers(false);
   setVoiceStatus('', ''); applySettings(false);
   closeAllSheets();
@@ -3763,7 +3787,9 @@ $('findLevelBtn').addEventListener('click', function(){
 /* ---------- Mix: choose range in Settings, one tap starts ---------- */
 function mixSummary(){
   var from = Math.min(state.mixFrom, state.mixTo), to = Math.max(state.mixFrom, state.mixTo);
-  $('mixSummary').textContent = 'Mix: 12 shuffled questions, ' + LEVEL_NAMES[from] + ' to ' + LEVEL_NAMES[to] + '.';
+  $('mixSummary').textContent = from === to
+    ? 'Mix: 12 shuffled questions from ' + LEVEL_NAMES[from] + ' only. Widen the range to mix levels.'
+    : 'Mix: 12 shuffled questions, ' + LEVEL_NAMES[from] + ' to ' + LEVEL_NAMES[to] + '.';
   $('mixFrom').value = String(state.mixFrom);
   $('mixTo').value = String(state.mixTo);
 }
@@ -3969,7 +3995,7 @@ $('resRequestBtn').addEventListener('click', feedbackButton(
 
 /* ---------- main wiring ---------- */
 var levelSel = $('levelSel');
-[['place','Find my level'],['mix','Mix — start now'],['missed','Missed review']].forEach(function(pair){
+[['place','Find my level'],['mix','Mix — start now'],['missed','Review Incorrect']].forEach(function(pair){
   var o = document.createElement('option');
   o.value = pair[0]; o.textContent = pair[1];
   levelSel.appendChild(o);

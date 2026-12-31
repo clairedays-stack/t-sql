@@ -1630,6 +1630,7 @@ function speakText(text, onDone, force){
   function done(){
     if (!finished && token === speechToken){
       finished = true; clearTimeout(voiceTimer);
+      resetReadPressed();
       resumeVoiceAfterSpeech();
       if (onDone) onDone();
     }
@@ -1671,8 +1672,14 @@ function speakText(text, onDone, force){
     })();
   }catch(e){ done(); }
 }
+function resetReadPressed(){
+  ['readBtn','resReadBtn'].forEach(function(id){
+    var b = $(id); if (b) b.setAttribute('aria-pressed','false');
+  });
+}
 function stopSpeech(){
   speechToken++;
+  resetReadPressed();
   if ('speechSynthesis' in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
   resumeVoiceAfterSpeech();
 }
@@ -2090,10 +2097,11 @@ $('btnVoiceSetting').addEventListener('click', function(){ toggleVoiceAnswers(th
 function toggleReadAloud(btn){
   if ('speechSynthesis' in window && window.speechSynthesis.speaking){
     stopSpeech();
-    if (btn) btn.setAttribute('aria-pressed','false');
     announce('Read aloud stopped.');
     return;
   }
+  if (!('speechSynthesis' in window)){ readCurrentAloud(); return; }
+  resetReadPressed();
   if (btn) btn.setAttribute('aria-pressed','true');
   readCurrentAloud();
 }
@@ -3354,16 +3362,6 @@ function applySettings(announceIt){
   $('btnScore').textContent = state.showScore ? 'On' : 'Off';
   $('btnScore').setAttribute('aria-label','Show score, ' + (state.showScore?'on':'off'));
   $('score').hidden = !state.showScore;
-  Array.prototype.forEach.call(document.querySelectorAll('[data-speech-rate]'), function(b){
-  b.addEventListener('click', function(){
-    state.speechRate = +b.getAttribute('data-speech-rate');
-    applySettings(false);
-    announce('Read aloud speed: ' + b.textContent + '.');
-    if ('speechSynthesis' in window) speakText('Read aloud speed: ' + b.textContent + '.', null, true);
-    else { var ss = $('speechStatus'); ss.hidden = false;
-      ss.textContent = 'Read aloud is not available in this browser. Everything is on screen as text.'; }
-  });
-});
 Array.prototype.forEach.call(document.querySelectorAll('[data-font]'), function(b){
     b.setAttribute('aria-pressed', String(+b.getAttribute('data-font') === state.fontIdx));
   });
@@ -3388,6 +3386,19 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-font]'), function(
     ', after I answer: ' + (state.auto ? 'auto-next ' + autoSecondsText() : 'I tap Next myself') +
     ', show the order SQL ran it ' + (state.trace?'on':'off') + '.');
 }
+/* Speech-rate buttons: bound once here, never inside
+   applySettings() — binding there added a fresh listener on every
+   settings change, so one tap announced/spoke many times. */
+Array.prototype.forEach.call(document.querySelectorAll('[data-speech-rate]'), function(b){
+  b.addEventListener('click', function(){
+    state.speechRate = +b.getAttribute('data-speech-rate');
+    applySettings(false);
+    announce('Read aloud speed: ' + b.textContent + '.');
+    if ('speechSynthesis' in window) speakText('Read aloud speed: ' + b.textContent + '.', null, true);
+    else { var ss = $('speechStatus'); ss.hidden = false;
+      ss.textContent = 'Read aloud is not available in this browser. Everything is on screen as text.'; }
+  });
+});
 $('menuBtn').addEventListener('click', function(){ openSheet('menu', this); });
 $('introStartBtn').addEventListener('click', function(){
   markIntroSeen();
@@ -3643,7 +3654,8 @@ function settingsSummaryText(){
 var issueType = '', issueSnapshot = '';
 var feedbackSending = false, lastFeedbackKey = '', lastFeedbackAt = 0, pendingFeedback = null;
 function issueContextText(){
-  var q = Q[state.cur];
+  var q = Q[state.cur] ||
+    Q[state.queue[Math.min(state.idx, state.queue.length - 1)]] || Q[0];
   var shown = Array.prototype.map.call(
     $('options').querySelectorAll('.opt'),
     function(b, i){ return (i+1) + '. ' + b.getAttribute('data-text'); });

@@ -471,7 +471,7 @@
   }
   /* large text 1.6x / 2x: adapt, allow scroll, targets stay >=44px */
   body[data-large="true"]{height:auto;max-height:none;min-height:100dvh;overflow-y:auto}
-  body[data-large="true"] main{flex:none;grid-template-rows:auto auto}
+  body[data-large="true"] main{display:grid;flex:none;grid-template-rows:auto auto}
   body[data-large="true"] section.panel{overflow:visible}
   body[data-large="true"] #quizView,body[data-large="true"] #resultsView{height:auto}
   body[data-large="true"] #data{overflow:visible}
@@ -863,6 +863,170 @@
     body{height:auto;max-height:none;overflow:visible}
     header,.bar,.nextrow,.overlay,.voice-status{display:none !important}
     main{grid-template-columns:1fr;grid-template-rows:auto auto}
+  }
+
+  /* ===== One-screen phone layout (Claire, Dec 31 2026) =====
+     No scrolling unless truly necessary: question + code + answers
+     + controls share the screen with the table. The table sizes to
+     its content compactly — row height is the 44px tap target, with
+     no extra cell padding stacked on top at any phone height (the
+     old min-height:700px "roomier rows" boost made rows 59px and
+     pushed the question below the fold). Space is reclaimed from
+     spacing, header and control-row wrapping, never from targets. */
+  @media (max-width:899px){
+    body{gap:4px;padding:6px 8px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),6px)}
+    header{gap:3px;min-height:0}
+    .toprow{gap:6px !important;flex-wrap:nowrap}
+    h1{font-size:1.02em}
+    .countscore{font-size:.72em;line-height:1.15}
+    .countscore .practice-count{display:inline}
+    .countscore .practice-count::before{content:" · "}
+    .menubtn{font-size:.82em;padding:0 7px}
+    main{gap:5px}
+    section.panel{padding:7px;gap:3px}
+    /* table: compact content height at every phone height */
+    #data table{font-size:.94em}
+    #data th,#data td{padding-top:0;padding-bottom:0}
+    #data .plain-table th,#data .plain-table td{padding-top:2px;padding-bottom:2px}
+    .sortbtn,.rowpick{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
+    .table-name{font-size:.95em;margin-bottom:2px;line-height:1.2}
+    .allcolsbtn{min-height:44px;padding:3px 10px;font-size:.86em}
+    #data .morenote,.morenote{margin-top:2px;line-height:1.2}
+    /* split halves (8 rows x 2 cols): full-size text, 44px rows */
+    #data .split-tables{display:flex;gap:6px}
+    #data .split-tables>div{flex:1 1 0;min-width:0}
+    #data .split-tables table{font-size:.94em}
+    #data .split-tables th,#data .split-tables td{padding-left:4px;padding-right:4px;white-space:nowrap}
+    body[data-bigtext="115"] #data .split-tables table{font-size:.9em}
+    body[data-bigtext="13"] #data .split-tables table{font-size:.86em}
+    #data .split-tables.cols-3 table{font-size:.8em;table-layout:fixed}
+    #data .split-tables.cols-3 th,#data .split-tables.cols-3 td{padding-left:2px;padding-right:2px;overflow:hidden;text-overflow:ellipsis}
+    body[data-bigtext="115"] #data .split-tables.cols-3 table{font-size:.78em}
+    body[data-bigtext="13"] #data .split-tables.cols-3 table{font-size:.74em}
+    /* quiz: compact spacing, code lines not inflated by the 44px
+       glossary targets (negative margins keep the tap area 44px
+       tall while the line box stays text-sized) */
+    #quizView{gap:4px}
+    .place-status{font-size:calc(.78rem*var(--font-scale));line-height:1.2}
+    h2.q{font-size:1.1em;line-height:1.2}
+    pre.code{font-size:.92em;line-height:1.32;padding:7px 9px}
+    .term-inline{margin-top:-8px;margin-bottom:-8px}
+    .options{gap:6px}
+    .opt{min-height:48px;padding:4px 8px;font-size:1em}
+    .opt .key{width:28px;height:28px}
+    .voice-status{min-height:1.5em;padding:2px 8px;font-size:.86em}
+    /* controls: one row of six, icon over small label, Next wider */
+    .nextrow{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(70px,1.35fr);gap:4px;flex-wrap:nowrap}
+    .nextrow button{min-height:48px;min-width:44px;padding:3px 2px;font-size:.74em;
+      flex-direction:column;gap:1px;line-height:1.1;white-space:nowrap}
+    .nextrow svg{width:16px;height:16px}
+    .nextrow .nextbtn{flex-direction:row;font-size:.92em;max-width:none;margin-left:0}
+    .nextrow .backbtn{flex-direction:column}
+    /* All columns shares the table-name row (reserved right padding,
+       so it never covers the name or a sort button) instead of
+       taking a whole 44px row of its own */
+    main[data-tables="1"] #allColsBtn{position:absolute;top:7px;right:7px;z-index:2}
+    main[data-tables="1"] .table-name{min-height:44px;display:flex;align-items:center;padding-right:132px}
+    #panel-data[aria-label="Query result"] .table-name{min-height:0;padding-right:0}
+  }
+  /* landscape phones: same compact table beside the question */
+  @media (max-height:520px) and (min-width:600px){
+    #data th,#data td{padding-top:0;padding-bottom:0}
+    .sortbtn,.rowpick{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
+    .term-inline{margin-top:-8px;margin-bottom:-8px}
+    .nextrow{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr)) minmax(70px,1.35fr);gap:4px}
+    .nextrow button{min-height:46px;min-width:44px;padding:3px 2px;font-size:.74em;flex-direction:column;gap:1px;line-height:1.1}
+    .nextrow .nextbtn{flex-direction:row;font-size:.92em;max-width:none;margin-left:0}
+  }
+
+  /* ===== Viewport-locked shell (Gemini proposal, Claire's rules) =====
+     The page itself does not scroll: header + table + question +
+     code + answers + controls share one screen. The TABLE panel
+     yields first — it shrinks and scrolls internally — because
+     Claire's hard rule is the code box NEVER scrolls or clips:
+     the whole query is always visible, and answers/Next with it.
+     Escape hatches (page scrolls) only for 1.6x/2x large text,
+     very short portrait, and very narrow widths. Sheets/overlays
+     keep their own internal scroll. */
+  html,body{height:100dvh;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  main{flex:1 1 auto;min-height:0}
+  @media (max-width:899px){
+    /* flex column: table panel sizes to content and is the only
+       panel that shrinks (scrolling internally) when the quiz
+       needs room; spare height stretches the quiz panel */
+    main{display:flex;flex-direction:column}
+    #panel-data{flex:0 1 auto;max-height:52dvh;min-height:0;overflow:hidden}
+    #data{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+    #panel-quiz{flex:1 0 auto;min-height:0;overflow:hidden}
+    #quizView{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden}
+    /* controls stick to the panel bottom: always visible even if
+       a long query makes the quiz column scroll a little */
+    .nextrow{position:sticky;bottom:0;background:var(--card);padding-top:4px;z-index:2}
+    /* code: full query, never an inner scroll box */
+    pre.code{overflow:visible;max-height:none;flex:0 0 auto}
+    .options{flex:0 0 auto}
+    .opt{min-height:48px}
+    /* feedback/Why may scroll internally after answering so the
+       answers and Next never leave the screen */
+    #out{flex:0 1 auto;min-height:0;overflow-y:auto}
+    .nextrow{flex:0 0 auto}
+    #resultsView{height:100%;min-height:0;overflow-y:auto}
+  }
+  @media (min-width:900px) and (min-height:521px){
+    main{grid-template-rows:minmax(0,1fr)}
+    #panel-data,#panel-quiz{min-height:0;overflow:hidden}
+    #data{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+    #quizView{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden}
+    .nextrow{position:sticky;bottom:0;background:var(--card);padding-top:4px;z-index:2}
+    pre.code{overflow:visible;max-height:none;flex:0 0 auto}
+    .options{flex:0 0 auto}
+    #out{flex:0 1 auto;min-height:0;overflow-y:auto}
+    #resultsView{height:100%;min-height:0;overflow-y:auto}
+  }
+  /* escape hatches: page scrolls, nothing clips */
+  body[data-large="true"]{height:auto;max-height:none;min-height:100dvh;overflow-y:auto}
+  body[data-large="true"] main{display:grid;flex:none;grid-template-rows:auto auto}
+  body[data-large="true"] #panel-data{max-height:none;overflow:visible}
+  body[data-large="true"] #data{overflow:visible}
+  body[data-large="true"] #panel-quiz{overflow:visible}
+  body[data-large="true"] #quizView,body[data-large="true"] #resultsView{height:auto;overflow:visible}
+  body[data-large="true"] #out{overflow:visible}
+  @media (max-height:520px) and (orientation:portrait){
+    html,body{height:auto;overflow-y:auto}
+    body{min-height:100dvh}
+    main{display:grid;flex:none;grid-template-rows:auto auto}
+    #panel-data{max-height:none;overflow:visible}
+    #data{overflow:visible}
+    #panel-quiz{overflow:visible}
+    #quizView,#resultsView{height:auto;overflow:visible}
+    #out{overflow:visible}
+  }
+  @media (max-height:520px) and (min-width:600px){
+    main{display:grid;grid-template-rows:minmax(0,1fr)}
+    #panel-data{max-height:none}
+    #panel-quiz{flex:none}
+    /* landscape: quiz column is short — compact spacing so code,
+       answers and controls all stay visible; table scrolls inside */
+    #quizView{gap:3px}
+    h2.q{font-size:1.02em;line-height:1.18}
+    pre.code{font-size:.84em;line-height:1.28;padding:5px 8px}
+    .options{gap:5px}
+    .opt{min-height:44px;padding:3px 7px;font-size:.95em}
+    .voice-status[hidden]{display:none !important}
+    .voice-status{min-height:0;padding:2px 8px;font-size:.84em}
+    .place-status{font-size:.78em;line-height:1.18}
+    .nextrow button{min-height:44px}
+  }
+  @media (max-width:340px){
+    html,body{height:auto;overflow-y:auto}
+    body{min-height:100dvh}
+    main{display:grid;flex:none;grid-template-rows:auto auto}
+    #panel-data{max-height:none;overflow:visible}
+    #data{overflow-x:hidden;overflow-y:visible}
+    #panel-quiz{overflow:visible}
+    #quizView,#resultsView{height:auto;overflow:visible}
+    #out{overflow:visible}
   }
 </style>
 </head>
@@ -2288,7 +2452,7 @@ function sortedRows(table, rows){
     return (x>y?1:x<y?-1:0) * st.dir;
   });
 }
-function refTableHtml(name){
+function refTableHtml(name, tableCount){
   var def = TABLE_DEFS[name];
   var cols = neededColumns(Q[state.cur][2], name);
   var rows = sortedRows(name, def.rows());
@@ -2329,10 +2493,19 @@ function refTableHtml(name){
     return s + '</tbody></table>';
   }
   var html = '<section class="ref-table ref-' + name + '"><p class="table-name">' + name + '</p>';
-  /* orders with few columns: two halves side by side so rows keep
-     44px targets and the question stays on screen; full names fit
-     because only needed columns show */
-  html += tableHtml(rows, '');
+  /* One table with few columns and many rows: two halves side by
+     side (rows 1-4 | rows 5-8) so rows keep 44px targets and the
+     question, code and answers stay on the same screen. A single
+     8-row stack pushed the question below the fold (Claire,
+     Dec 31 2026). Full names fit because only needed columns show. */
+  if ((tableCount || 1) === 1 && rows.length > 5 && cols.length <= 3){
+    var half = Math.ceil(rows.length / 2);
+    html += '<div class="split-tables cols-' + cols.length + '"><div>' +
+      tableHtml(rows.slice(0, half), 'first half') + '</div><div>' +
+      tableHtml(rows.slice(half), 'second half') + '</div></div>';
+  } else {
+    html += tableHtml(rows, '');
+  }
   if (totalRows > rows.length){
     html += '<p class="morenote">Showing ' + rows.length + ' of ' + totalRows +
       ' rows in ' + name + '.</p>';
@@ -2458,7 +2631,7 @@ function renderData(focusSpec){
     panel.setAttribute('aria-label', 'Tables for this question: ' + names.join(', '));
     data.className = 'tables-' + names.length +
       (names.length === 2 && names.indexOf('products') > -1 ? ' tables-2-products' : '');
-    html = names.map(function(name){ return refTableHtml(name); }).join('');
+    html = names.map(function(name){ return refTableHtml(name, names.length); }).join('');
     $('allColsBtn').hidden = false;
     document.querySelector('main').setAttribute('data-tables', String(names.length));
   }
@@ -3040,9 +3213,10 @@ function showResults(opts){
   save();
   if (!opts.restore){
     $('bigScore').focus({preventScroll:true});
-    /* bring the results (and the Voice control in them) into
-       view instead of leaving them below the table panel */
-    $('resultsView').scrollIntoView({block:'start'});
+    /* viewport-locked shell: results are already on screen, so
+       only scroll in the large-text escape hatch, and gently */
+    if (document.body.getAttribute('data-large') === 'true')
+      $('resultsView').scrollIntoView({block:'nearest'});
     var text = 'Results. You scored ' + state.score + ' out of ' + total + '. ' + msg +
       ' ' + practiceLineText() +
       ' Missed ' + state.missed.length + '.' +
@@ -3648,8 +3822,7 @@ function settingsSummaryText(){
     ', voice answers ' + (voiceOn?'on':'off') +
     ' (built-in voice ' + (voiceSupported?'available':'not available') + ' in this browser)' +
     ', after I answer: ' + (state.auto ? 'auto-next ' + autoSecondsText() : 'I tap Next myself') +
-    ', show order SQL ran it ' + (state.trace?'on':'off') +
-    '. Browser & OS: ' + (navigator.userAgent || '(unknown)');
+    ', show order SQL ran it ' + (state.trace?'on':'off') + '.';
 }
 var issueType = '', issueSnapshot = '';
 var feedbackSending = false, lastFeedbackKey = '', lastFeedbackAt = 0, pendingFeedback = null;
@@ -3719,7 +3892,8 @@ function submitFeedback(type, details, trigger){
   body.set(FEEDBACK_FORM_FIELDS.level, fb.level);
   body.set(FEEDBACK_FORM_FIELDS.question, fb.question);
   if (fb.details) body.set(FEEDBACK_FORM_FIELDS.feedback, fb.details);
-  body.set(FEEDBACK_FORM_FIELDS.browser, navigator.userAgent || '');
+  /* privacy: no userAgent / browser fingerprint in feedback —
+     type, level and question context are enough to act on */
   fetch(FEEDBACK_FORM_POST_URL, {method:'POST', mode:'no-cors', body:body})
     .then(function(){
       feedbackSending = false;

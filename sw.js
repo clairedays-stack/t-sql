@@ -11,7 +11,7 @@
    under index.html — the server redirects /index.html to /, and
    caching that redirecting address is what broke the installed app
    ("This site can't be reached ... /index.html"). */
-const CACHE = 't-sql-v15-review-incorrect';
+const CACHE = 't-sql-v44-string-agg-aggregate';
 const IN_ASSETS = self.location.pathname.endsWith('/assets/sw.js');
 const ROOT = IN_ASSETS ? '../' : './';
 const PREFIX = IN_ASSETS ? '' : 'assets/';

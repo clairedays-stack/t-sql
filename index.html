@@ -32,8 +32,8 @@
     --bg:#eef3f6; --card:#ffffff; --ink:#12222e; --muted:#3f5565;
     --line:#b9cdd9; --accent:#0b7285; --accent-ink:#ffffff; --sel:#dceef2;
     --code-bg:#10242f; --code-ink:#e8f2f5; --kw:#7fd4e8; --str:#ffd479; --num:#f2a9c4;
-    --good:#0f6b3c; --good-bg:#e2f3e8; --good-ink:#0c3d1b;
-    --bad:#a61c14; --bad-bg:#fbe7e5; --bad-ink:#5c100c;
+    --good:#0f6b3c; --good-bg:#e2f3e8; --good-ink:#0c3d1b; --good-key-ink:#fff;
+    --bad:#a61c14; --bad-bg:#fbe7e5; --bad-ink:#5c100c; --bad-key-ink:#fff;
     --coffee:#ffdd00; --coffee-ink:#17130a; --focus:#9a4d00;
     --shadow:0 8px 24px rgba(18,34,46,.12);
     --font-scale:1.15; /* default text size (Claire, Dec 31 2026): 1.15x, not the smallest */
@@ -43,8 +43,8 @@
       --bg:#0c161e; --card:#15242f; --ink:#edf4f7; --muted:#bcd0db;
       --line:#3a5a6c; --accent:#2fb3c9; --accent-ink:#06222a; --sel:#1d3d4a;
       --code-bg:#08131a;
-      --good:#5fd598; --good-bg:#123324; --good-ink:#e8fdf0;
-      --bad:#ff9d94; --bad-bg:#3a1a17; --bad-ink:#ffecea;
+      --good:#5fd598; --good-bg:#123324; --good-ink:#e8fdf0; --good-key-ink:#052e1b;
+      --bad:#ff9d94; --bad-bg:#3a1a17; --bad-ink:#ffecea; --bad-key-ink:#330f0c;
       --focus:#fbbf24; --shadow:0 8px 24px rgba(0,0,0,.45);
     }
   }
@@ -52,8 +52,8 @@
     --bg:#000; --card:#000; --ink:#fff; --muted:#fff; --line:#fff;
     --accent:#ff0; --accent-ink:#000; --sel:#002266;
     --code-bg:#000; --code-ink:#fff; --kw:#0ff; --str:#ff0; --num:#f9c;
-    --good:#0f0; --good-bg:#003300; --good-ink:#fff;
-    --bad:#f88; --bad-bg:#330000; --bad-ink:#fff; --focus:#0ff; --shadow:none;
+    --good:#0f0; --good-bg:#003300; --good-ink:#fff; --good-key-ink:#000;
+    --bad:#f88; --bad-bg:#330000; --bad-ink:#fff; --bad-key-ink:#000; --focus:#0ff; --shadow:none;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -177,9 +177,9 @@
   .opt{min-height:52px;text-align:left;padding:8px 11px;border-radius:13px;font-size:1.06em;line-height:1.3;display:flex;align-items:center;gap:9px;width:100%}
   .opt .key{flex:0 0 auto;min-width:30px;height:30px;padding:0 7px;white-space:nowrap;border-radius:8px;display:grid;place-items:center;background:var(--bg);border:1.5px solid var(--line);font-weight:700;font-size:.86em}
   .opt.right{border:3px solid var(--good);background:var(--good-bg);color:var(--good-ink);font-weight:700}
-  .opt.right .key{background:var(--good);border-color:var(--good);color:#fff}
+  .opt.right .key{background:var(--good);border-color:var(--good);color:var(--good-key-ink)}
   .opt.wrong{border:3px solid var(--bad);background:var(--bad-bg);color:var(--bad-ink);font-weight:700}
-  .opt.wrong .key{background:var(--bad);border-color:var(--bad);color:#fff}
+  .opt.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--bad-key-ink)}
   .opt.dim{opacity:.72}
   #out{display:flex;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;flex:0 1 auto}
   .hint{margin:0;color:var(--muted);font-size:.98em}
@@ -683,8 +683,15 @@
     :focus-visible{outline:3px solid Highlight;outline-offset:2px}
     .opt.right{outline:3px double Highlight}
     .opt.wrong{outline:3px dashed CanvasText}
+    .bar{border:1px solid CanvasText}
     .bar i{background:Highlight}
     .term-inline{text-decoration:underline dotted currentColor 2px}
+    button[aria-pressed="true"],.nextbtn:not(:disabled),.bigbtn.primary,.sheetbtns .primary{background:Highlight;color:HighlightText}
+    .opt .key{border:1px solid ButtonText}
+    pre.code,.sheet{border:1px solid CanvasText}
+    .coffee{border:2px solid ButtonText}
+    .countscore .practice-count,.table-name,.topic,pre.code,pre.code .kw,pre.code .str,pre.code .num,pre.code .term-inline,.term-inline{color:CanvasText}
+    a{color:LinkText}
   }
 
 
@@ -1230,6 +1237,100 @@
   body[data-large="true"] header .menubtn{font-size:.72em;padding:2px 8px}
   body[data-large="true"] header h1{font-size:.95em}
   body[data-large="true"] header .countscore{font-size:.72em}
+
+  /* Main page scrolls DOWN at 1.6x/2x text (Claire, Dec 31 2026:
+     Settings scrolled but the main page did not). Root cause: the
+     viewport-locked shell sets html,body{height:100dvh;
+     overflow:hidden}, and the large-text escape hatch only released
+     body — html stayed locked, and the answered state re-locked
+     body to 100dvh with only inner panels scrolling. Now the
+     DOCUMENT itself scrolls at large text, answered or not: html
+     and body both height:auto, panels size to content, nothing
+     clips, and the control row sticks to the screen bottom so
+     Back/Next stay reachable while scrolling. Sideways stays
+     clipped everywhere — down only, never sideways. */
+  html[data-large="true"]{height:auto;max-height:none;
+    overflow-y:auto;overflow-x:clip}
+  body[data-large="true"],
+  body[data-large="true"].answered-state{height:auto;max-height:none;
+    min-height:100dvh;overflow-y:visible;overflow-x:clip}
+  body[data-large="true"] #panel-data,
+  body[data-large="true"].answered-state #panel-data{max-height:none;
+    min-height:0;overflow:visible}
+  body[data-large="true"] #data,
+  body[data-large="true"].answered-state #data{flex:none;min-height:0;
+    overflow:visible;overflow-x:clip}
+  body[data-large="true"] #panel-quiz,
+  body[data-large="true"].answered-state #panel-quiz{min-height:0;
+    overflow:visible}
+  body[data-large="true"] #quizView,
+  body[data-large="true"].answered-state #quizView,
+  body[data-large="true"] #resultsView{height:auto;min-height:0;
+    overflow:visible;overflow-x:clip}
+  body[data-large="true"] #out,
+  body[data-large="true"].answered-state #out{flex:none;overflow:visible}
+  @media (max-width:899px){
+    body[data-large="true"] main,
+    body[data-large="true"].answered-state main{display:grid;flex:none;
+      grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+  }
+  @media (min-width:900px){
+    body[data-large="true"] main{grid-template-rows:auto}
+  }
+
+  /* Landscape phones: table shrinks, question gets the width,
+     everything fits one screen with no page scroll (Claire,
+     Dec 31 2026). Was roughly 46/54 table/question, so code and
+     answers wrapped tall and the quiz column scrolled. Now about
+     33/67 for one table (a bit more table room for two/three
+     tables), compact table text and spacing, 44px targets kept.
+     The page shell stays locked; only a genuinely long question
+     scrolls inside the quiz column, Next always visible. */
+  @media (max-height:520px) and (min-width:600px){
+    body{gap:3px;padding:5px 7px;
+      padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),5px)}
+    header{gap:2px;min-height:0}
+    .bar{display:none} /* count text still shows progress */
+    main{display:grid;gap:6px;grid-template-rows:minmax(0,1fr);
+      grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+    main[data-tables="2"]{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+    main[data-tables="3"]{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+    main[data-tables="0"]{grid-template-columns:minmax(0,1fr)}
+    body section.panel{padding:6px;gap:3px}
+    #panel-data{min-height:0;overflow:hidden}
+    #data{min-height:0;overflow-y:auto;overflow-x:clip;gap:5px}
+    #data table{font-size:.8em}
+    #data .split-tables table{font-size:.66em}
+    #data th,#data td{padding:0 3px}
+    .table-name{font-size:.86em;margin-bottom:1px;min-height:0}
+    main[data-tables="1"] .table-name{min-height:44px;padding-right:118px}
+    #allColsBtn{top:6px;right:6px;padding:3px 7px;font-size:.8em}
+    .sumrow{min-height:0}
+    #sum{font-size:.78em}
+    #panel-quiz{min-height:0;overflow:hidden}
+    #quizView{gap:3px;min-height:0;overflow-y:auto;overflow-x:clip}
+    body h2.q{font-size:1em;line-height:1.16}
+    body pre.code,body[data-bigtext] pre.code{font-size:.8em;line-height:1.18;padding:4px 8px}
+    .pattern-note{font-size:.86em;padding:4px 7px;line-height:1.25}
+    .options{gap:5px}
+    body .opt,body[data-bigtext] .opt{min-height:44px;padding:2px 7px;font-size:.92em;line-height:1.18;gap:6px}
+    .opt .key{min-width:26px;height:26px;padding:0 5px;font-size:.8em}
+    .voice-status{min-height:0;padding:2px 7px;font-size:.82em;line-height:1.25}
+    #out{min-height:0}
+    .feedback-box{font-size:.92em;line-height:1.27;padding:5px 8px}
+    body .nextrow{gap:4px;grid-template-rows:44px;padding-top:2px}
+    body .nextrow button,body[data-bigtext] .nextrow button{min-height:44px;padding:2px;gap:0;line-height:1.05}
+    .nextrow svg{width:14px;height:14px}
+    /* 1.3x text: shrink the table and spacing a little more so
+       the wider question still fits the short screen */
+    body[data-bigtext="13"] #data table{font-size:.7em}
+    body[data-bigtext="13"] #data .split-tables table{font-size:.6em}
+    body[data-bigtext="13"] h2.q{font-size:.96em}
+    body[data-bigtext="13"] pre.code{font-size:.74em;line-height:1.13;padding:3px 8px}
+    body[data-bigtext="13"] .opt{font-size:.88em;padding:2px 7px;min-height:44px}
+    body[data-bigtext="13"] .feedback-box{font-size:.88em}
+  }
+
 </style>
 </head>
 <body>
@@ -1248,14 +1349,14 @@
 <main>
   <section id="panel-data" class="panel" aria-label="Tables for this question">
     <button class="allcolsbtn" id="allColsBtn" type="button" aria-pressed="false" aria-label="All columns — show every column of these tables">All columns</button>
-    <div id="data" tabindex="0" aria-label="Table area — scroll to see every row"></div>
+    <div id="data" tabindex="0" role="region" aria-label="Table area — scroll to see every row"></div>
     <p class="morenote" id="rotateNote" hidden></p>
       <p class="sr-only" id="rotateLive" aria-live="polite"></p>
       <p id="sum" aria-live="polite" aria-atomic="true" hidden></p>
   </section>
 
   <section id="panel-quiz" class="panel" aria-label="Question">
-    <div id="quizView" data-answered="false" tabindex="0" aria-label="Question area">
+    <div id="quizView" data-answered="false" tabindex="0" role="region" aria-label="Question area">
       <p class="place-status" id="placeStatus" hidden>Find my level: it adapts every 2 questions. Switch levels any time in <strong>Settings &amp; level</strong>.</p>
       <p class="review-banner" id="reviewBanner" hidden>Looking back at an earlier question. Your score does not change. Tap <strong>Forward</strong> to return.</p>
       <h2 class="q" id="question" tabindex="-1"></h2>
@@ -1370,7 +1471,7 @@
     <h3>Settings</h3>
     <p class="muted"><strong>Accessible defaults are on to start:</strong> read aloud, auto-next slow, key terms auto-advance, auto-rotate tables, 1.15x text, and score. High contrast follows your device. Change anything here to turn it off — your choices are remembered on this device. Voice answers stay off until you tap Voice, because the microphone needs your permission first.</p>
     <div class="setrow"><span class="setlabel" id="contrastLabel">High contrast</span>
-      <button id="btnContrast" type="button" aria-pressed="false" aria-labelledby="contrastLabel btnContrast">Off</button></div>
+      <button id="btnContrast" type="button" aria-pressed="false">Off</button></div>
     <p class="muted">High contrast follows your device to start: on if your device asks for more contrast, off otherwise. Tap to change it either way.</p>
     <div class="setrow" role="group" aria-label="Text size"><span class="setlabel">Text size</span>
       <button type="button" data-font="0" aria-pressed="false" aria-label="1x text size">1x</button>
@@ -1379,7 +1480,7 @@
       <button type="button" data-font="3" aria-pressed="false" aria-label="1.6x text size">1.6x</button>
       <button type="button" data-font="4" aria-pressed="false" aria-label="2x text size">2x</button></div>
     <div class="setrow"><span class="setlabel" id="speakLabel">Read questions aloud</span>
-      <button id="btnSpeak" type="button" aria-pressed="true" aria-labelledby="speakLabel btnSpeak">On</button></div>
+      <button id="btnSpeak" type="button" aria-pressed="true">On</button></div>
     <p class="muted">Read aloud is <strong>on to start</strong>. Tap <strong>Pause</strong> to stop it at once, or turn it off here. <strong>Read</strong> on a question hears just that one again.</p>
     <div class="setrow" role="group" aria-label="Read aloud reads"><span class="setlabel">Read aloud reads:</span>
       <button type="button" data-read-scope="all" aria-pressed="true">Table, question and answers</button>
@@ -1402,19 +1503,19 @@
     <p class="muted">Voice not starting, or no microphone prompt? <strong>Reset voice</strong> stops voice, checks the microphone permission again, and tries a fresh start so the prompt can show again. If the browser has blocked the microphone, it cannot ask again — Reset voice will say so and point to the unblock steps in Questions below.</p>
     <p class="muted" id="voiceUnsupportedNote" hidden>This browser has no built-in voice. Use your device instead: Android <strong>Voice Access</strong> or iPhone <strong>Voice Control</strong> — say “Show numbers”, then the answer number.</p>
     <div class="setrow" role="group" aria-label="After I answer"><span class="setlabel">After I answer</span>
-      <button type="button" data-auto="0" aria-pressed="false">I tap Next myself</button>
       <button type="button" data-auto="1500" aria-pressed="false">Auto-next · 1.5s</button>
       <button type="button" data-auto="3000" aria-pressed="false">Auto-next · 3s</button>
-      <button type="button" data-auto="18000" aria-pressed="true">Auto-next slow · 18s</button></div>
+      <button type="button" data-auto="18000" aria-pressed="true">Auto-next slow · 18s</button>
+      <button type="button" data-auto="0" aria-pressed="false">I tap Next myself</button></div>
     <p class="muted"><strong>Auto-next slow is on to start</strong> — about 18 seconds after each answer, longer while read aloud is speaking. It also moves on after a hint, glossary word, key term, and feedback. Tap <strong>Pause</strong> (or say “pause”) to stop reading and moving on at once; tap <strong>Resume</strong> to carry on. Choose <strong>I tap Next myself</strong> to turn auto-next off.</p>
     <div class="setrow"><span class="setlabel" id="traceLabel">Show the order SQL ran it</span>
-      <button id="btnTrace" type="button" aria-pressed="true" aria-labelledby="traceLabel btnTrace">On</button></div>
+      <button id="btnTrace" type="button" aria-pressed="true">On</button></div>
     <p class="muted">After you answer, shows the order SQL really ran the parts — FROM first, not written order.</p>
     <div class="setrow"><span class="setlabel" id="rotateLabel">Auto-rotate tables</span>
-      <button id="btnRotate" type="button" aria-pressed="true" aria-labelledby="rotateLabel btnRotate">On</button></div>
+      <button id="btnRotate" type="button" aria-pressed="true">On</button></div>
     <p class="muted">Auto-rotate tables is <strong>on to start</strong>. When a question needs two tables, it shows one at a time and swaps every few seconds, so no tap is needed to switch. After you answer, the Result and each table take turns the same way. Any tap on the table, or tapping Tables or Result yourself, pauses it; it waits while read aloud is speaking, and it never swaps if your device asks for reduced motion. Turn it off here to show all needed tables together and switch Tables and Result yourself.</p>
     <div class="setrow"><span class="setlabel" id="scoreLabel">Show score</span>
-      <button id="btnScore" type="button" aria-pressed="true" aria-labelledby="scoreLabel btnScore">On</button></div>
+      <button id="btnScore" type="button" aria-pressed="true">On</button></div>
     <p class="muted">Score is <strong>on to start</strong>. Some people like seeing it, some do not — turn it off here to hide it. Either way, practice counts the same.</p>
     <p class="muted">Your level and settings are remembered on this device.</p>
     <h3>More</h3>
@@ -4721,9 +4822,21 @@ function syncMenuExpanded(){
     sheetStack.some(function(s){ return s.name === 'menu'; });
   $('menuBtn').setAttribute('aria-expanded', String(open));
 }
+function setBackgroundInert(on){
+  /* modal sheets: the quiz behind must leave the screen-reader
+     sequence too, not just the Tab order (live region stays) */
+  [document.querySelector('.skip-link'),document.querySelector('header'),
+   document.querySelector('main')].forEach(function(el){
+    if (!el) return;
+    if ('inert' in el) el.inert = on;
+    if (on) el.setAttribute('aria-hidden','true');
+    else el.removeAttribute('aria-hidden');
+  });
+}
 function showSheet(name, focusEl){
   openSheetName = name;
   $('overlay').hidden = false;
+  setBackgroundInert(true);
   Array.prototype.forEach.call(document.querySelectorAll('.sheet'), function(s){
     s.hidden = s.id !== 'sheet-' + name;
   });
@@ -4757,6 +4870,7 @@ function closeSheet(){
   Array.prototype.forEach.call(document.querySelectorAll('.sheet'), function(s){ s.hidden = true; });
   openSheetName = '';
   sheetTrigger = null;
+  setBackgroundInert(false);
   syncMenuExpanded();
   if (closing === 'intro'){ $('question').focus({preventScroll:true}); resumeAutoIfNeeded(); return; }
   if (trigger && document.contains(trigger) && trigger.offsetParent !== null)
@@ -4772,6 +4886,7 @@ function closeAllSheets(){
   Array.prototype.forEach.call(document.querySelectorAll('.sheet'), function(s){ s.hidden = true; });
   openSheetName = '';
   sheetTrigger = null;
+  setBackgroundInert(false);
   syncMenuExpanded();
 }
 function markIntroSeen(){
@@ -4826,7 +4941,9 @@ function applySettings(announceIt){
   document.documentElement.setAttribute('data-contrast', state.contrast ? 'high' : '');
   document.documentElement.style.setProperty('--font-scale', FONT_SCALES[state.fontIdx]);
   document.body.setAttribute('data-large', String(state.fontIdx >= 3));
+  document.documentElement.setAttribute('data-large', String(state.fontIdx >= 3));
   document.body.setAttribute('data-bigtext', state.fontIdx === 2 ? '13' : (state.fontIdx === 1 ? '115' : ''));
+  document.documentElement.setAttribute('data-bigtext', state.fontIdx === 2 ? '13' : (state.fontIdx === 1 ? '115' : ''));
   $('btnContrast').setAttribute('aria-pressed', String(state.contrast));
   $('btnContrast').textContent = state.contrast ? 'On' : 'Off';
   $('btnContrast').setAttribute('aria-label','High contrast, ' + (state.contrast?'on':'off'));

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#0b7285" />
+<meta name="description" content="How T-SQL supports accessible SQL practice: tap or voice answers, no typing, read-aloud, large text, high contrast, Pause, keyboard and screen-reader support." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://t-sql.pages.dev/accessibility/" />
+<meta property="og:title" content="Accessibility in T-SQL — Tap, Voice, Read-Aloud SQL Practice" />
+<meta property="og:description" content="How T-SQL supports accessible SQL practice: tap or voice answers, no typing, read-aloud, large text, high contrast, Pause, keyboard and screen-reader support." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://t-sql.pages.dev/accessibility/" />
+<meta property="og:image" content="https://t-sql.pages.dev/assets/icon-v4-512.png" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Accessibility in T-SQL — Tap, Voice, Read-Aloud SQL Practice" />
+<meta name="twitter:description" content="How T-SQL supports accessible SQL practice: tap or voice answers, no typing, read-aloud, large text, high contrast, Pause, keyboard and screen-reader support." />
+<meta name="twitter:image" content="https://t-sql.pages.dev/assets/icon-v4-512.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-v4-32.png" />
+<link rel="apple-touch-icon" href="/assets/icon-v4-192.png" />
+<title>Accessibility in T-SQL — Tap, Voice, Read-Aloud SQL Practice</title>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "T-SQL", "item": "https://t-sql.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Accessibility in T-SQL", "item": "https://t-sql.pages.dev/accessibility/"}]}</script>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#12222e;--muted:#3f5565;--line:#b9cdd9;--accent:#0b7285;--accent-ink:#fff;--sel:#dceef2;--focus:#9a4d00;--shadow:0 8px 24px rgba(18,34,46,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c161e;--card:#15242f;--ink:#edf4f7;--muted:#bcd0db;--line:#3a5a6c;--accent:#2fb3c9;--accent-ink:#06222a;--sel:#1d3d4a;--focus:#ffb25e;--shadow:none}}
+@media(forced-colors:active){:root{--bg:Canvas;--card:Canvas;--ink:CanvasText;--muted:CanvasText;--line:CanvasText;--accent:ButtonFace;--accent-ink:ButtonText;--sel:Highlight;--focus:Highlight}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.125rem;line-height:1.6;overflow-x:hidden}
+a{color:var(--accent);text-underline-offset:.15em}a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:.25rem}
+.skip{position:absolute;left:1rem;top:-5rem;background:var(--card);color:var(--ink);padding:.75rem 1rem;z-index:10;border:2px solid var(--focus)}.skip:focus{top:1rem}
+.wrap{width:min(100% - 2rem,52rem);margin-inline:auto}header{padding:1.25rem 0 .5rem}.brand{display:inline-flex;align-items:center;gap:.7rem;color:var(--ink);font-weight:700;font-size:1.35rem;text-decoration:none;min-height:44px}.brand img{width:44px;height:44px;border-radius:.7rem}
+nav[aria-label="Help pages"]{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}nav[aria-label="Help pages"] a{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none;font-weight:700}nav[aria-label="Help pages"] a[aria-current="page"]{background:var(--sel);color:var(--ink)}
+main{background:var(--card);border:1px solid var(--line);border-radius:1.25rem;box-shadow:var(--shadow);padding:clamp(1.25rem,4vw,2.5rem);margin:1rem 0 2rem}h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.12;margin:.2rem 0 1rem}h2{font-size:1.45rem;line-height:1.25;margin:2rem 0 .6rem}h3{font-size:1.2rem;margin:1.5rem 0 .4rem}p,li{max-width:68ch}.lede{font-size:1.25rem}.tagline{font-weight:700;color:var(--muted)}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.75rem 1.25rem;margin:.75rem .5rem .75rem 0;border-radius:.9rem;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}.cta.secondary{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;padding:0;list-style:none}.cards li{border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--bg)}.cards a{font-weight:700}
+details{border-top:1px solid var(--line);padding:.4rem 0}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}blockquote{border-left:.35rem solid var(--accent);margin:1.25rem 0;padding:.25rem 0 .25rem 1rem}
+footer{color:var(--muted);padding:0 0 2.5rem}footer nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem}footer a{display:inline-flex;align-items:center;min-height:44px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--sel);padding:.08em .3em;border-radius:.3em;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="wrap">
+<header>
+<a class="brand" href="/"><img src="/assets/icon-v4-192.png" alt="" width="44" height="44" />T-SQL</a>
+<nav aria-label="Help pages"><a href="/about/">About</a><a href="/accessibility/" aria-current="page">Accessibility</a><a href="/how-it-works/">How it works</a><a href="/faq/">FAQ</a><a href="/sql-practice-without-typing/">No typing</a><a href="/voice-sql-practice/">Voice practice</a><a href="/accessible-sql-practice/">Accessible practice</a></nav>
+</header>
+<main id="main">
+<h1>Accessibility in T-SQL</h1>
+<p class="lede">Accessibility is the point of T-SQL, not a settings-page extra.</p>
+<p><a class="cta" href="/">Start practising free</a><a class="cta secondary" href="/how-it-works/">See how it works</a></p>
+
+<p class="tagline">Learning shouldn't hurt. Type and tap less, learn more.</p>
+<p>T-SQL is designed to be easier on the whole body: hands, eyes, posture, voice, fatigue, and energy. It cannot promise that learning will be pain-free for everyone. It does remove common barriers and lets you change how practice works.</p>
+<h2>Answer in the way that costs you least</h2>
+<ul>
+<li><strong>Tap</strong> one of four large, numbered answers.</li>
+<li><strong>Say</strong> “option one”, “two”, “three”, or “four” where built-in voice answering is supported.</li>
+<li><strong>No typing</strong> and no sign-up, so practice can start right away.</li>
+<li><strong>Pause</strong> stops read-aloud, auto-advance, and auto-next at once; Resume starts again.</li>
+</ul>
+<h2>Seeing and hearing the question</h2>
+<p>Read-aloud is on to start and can read the table, question, and answers. You can narrow it to the question and answers, or answers only, and choose a slower, normal, or faster speed. The whole answer box, including the plain-language why, is read after you answer.</p>
+<p>Text starts larger than the smallest size and can grow further. High contrast follows your device to start and can be changed either way. The layout avoids sideways scrolling, keeps tap targets large, and shows only the tables and columns each question needs. An All columns button is there when you want the wider table.</p>
+<h2>Keyboard, screen reader, and voice control</h2>
+<p>Controls have clear names, answers are numbered, and the reading order follows the task: tables, question, answers, then Report, Hint, Read, Voice, Back, and Next. Numbered options also work well with voice-control tools that tap by name or number.</p>
+<h2>Comfort choices stay yours</h2>
+<p>Auto-next, table rotation, score display, key-term pace, and read-aloud scope can all be changed in Settings &amp; level. A gentle streak counts days practised in the week; rest days are fine and nothing is taken away.</p>
+<blockquote><p>I especially love to know if the app feels accessible and helpful. And if anything feels confusing or inaccessible please tell me. That is exactly what I'm trying to fix.</p></blockquote>
+<p>Please use the Report button in the app if something blocks you. One tap sends it, with optional details afterwards.</p>
+
+<h2>Keep exploring</h2>
+<ul class="cards">
+<li><a href="/about/">About T-SQL</a><br />Why Claire Marra built tap-or-voice SQL practice.</li>
+<li><a href="/accessibility/">Accessibility</a><br />Read-aloud, large text, high contrast, Pause, and voice.</li>
+<li><a href="/sql-practice-without-typing/">SQL practice without typing</a><br />Predict results instead of writing code in a box.</li>
+<li><a href="/voice-sql-practice/">Voice SQL practice</a><br />Hear the question and say a numbered answer.</li>
+</ul>
+</main>
+<footer>
+<p><strong>T-SQL by Claire Marra.</strong> Learning shouldn't hurt. Type and tap less, learn more.</p>
+<nav aria-label="Footer"><a href="/about/">About</a><a href="/accessibility/" aria-current="page">Accessibility</a><a href="/how-it-works/">How it works</a><a href="/faq/">FAQ</a><a href="/sql-practice-without-typing/">No typing</a><a href="/voice-sql-practice/">Voice practice</a><a href="/accessible-sql-practice/">Accessible practice</a><a href="/">Open the app</a></nav>
+</footer>
+</div>
+</body>
+</html>

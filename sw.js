@@ -11,7 +11,7 @@
    under index.html — the server redirects /index.html to /, and
    caching that redirecting address is what broke the installed app
    ("This site can't be reached ... /index.html"). */
-const CACHE = 't-sql-v80-learning-shouldnt-hurt';
+const CACHE = 't-sql-v81-help-pages';
 const IN_ASSETS = self.location.pathname.endsWith('/assets/sw.js');
 const ROOT = IN_ASSETS ? '../' : './';
 const PREFIX = IN_ASSETS ? '' : 'assets/';
@@ -57,7 +57,7 @@ self.addEventListener('fetch', e => {
        under the canonical root URL only; offline, serve it. */
     e.respondWith(
       fetch(req).then(res => {
-        if (res.ok) {
+        if (res.ok && new URL(req.url).pathname === new URL(SHELL).pathname) {
           const copy = res.clone();
           caches.open(CACHE).then(cache => cache.put(SHELL, copy)).catch(() => {});
         }

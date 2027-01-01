@@ -6,6 +6,8 @@ Practice SQL by tapping or talking — no typing at all. 168 questions from begi
 
 Live app: https://t-sql.pages.dev
 
+Help pages: [About](https://t-sql.pages.dev/about/) · [Accessibility](https://t-sql.pages.dev/accessibility/) · [How it works](https://t-sql.pages.dev/how-it-works/) · [FAQ](https://t-sql.pages.dev/faq/)
+
 Built to make learning coding accessible: big tap targets, large text, read aloud, answer by voice where supported, auto-progression, no timers, installable as a home-screen icon.
 
 Feedback is welcome through the Report button in the app. If it helps you, you can support it at https://buymeacoffee.com/clairemarra

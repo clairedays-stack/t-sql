@@ -1,6 +1,6 @@
 # T-SQL
 
-**Save your hands. Type and tap less, learn more.**
+**Learning shouldn't hurt. Type and tap less, learn more.**
 
 Practice SQL by tapping or talking — no typing at all. 168 questions from beginner to advanced, five minutes a day, one screen, plain-language explanations for every answer.
 

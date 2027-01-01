@@ -1,7 +1,7 @@
 {
   "name": "T-SQL — Tap or Say to Learn SQL",
   "short_name": "T-SQL",
-  "description": "Save your hands. Type and tap less, learn more. Tap or say your answer — T-SQL practice, beginner to advanced. As little tapping as possible — no typing at all.",
+  "description": "Learning shouldn't hurt. Type and tap less, learn more. Tap or say your answer — T-SQL practice, beginner to advanced. As little tapping as possible — no typing at all.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
